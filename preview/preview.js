@@ -8,6 +8,7 @@ const motionButton = document.querySelector("#motion");
 const talkButton = document.querySelector("#talk");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ns = "http://www.w3.org/2000/svg";
+const expressionTilts = { shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5 };
 let current;
 let parts = [];
 let expression = "neutral";
@@ -19,6 +20,7 @@ let lastDraw = start;
 let pointer = null;
 let gazeX = 0;
 let gazeY = 0;
+let tilt = 0;
 
 function buttons(container, entries, change) {
   return entries.map(([value, title]) => {
@@ -65,6 +67,7 @@ function choose(id) {
     return { ...layer, node };
   });
   drawing.replaceChildren(...parts.map(part => part.node));
+  tilt = 0;
   setExpression("neutral");
 }
 
@@ -88,8 +91,10 @@ function draw(now) {
     ? Math.sin(Math.PI * blinkPhase) ** 2 : 0;
   const speech = [expression, "ajar", "open", "ajar", expression, "ajar", expression, expression];
   const mouth = speech[Math.floor(seconds * 10) % speech.length];
-  const rise = -2.4 * breathing;
   const [headX, headY] = current.groupPivots.head;
+  const [, waistY] = current.groupPivots.body;
+  const stretch = .015 * breathing;
+  const rise = (headY - waistY) * stretch;
   const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
   const nod = Math.sin(Math.PI * settle) ** 2;
   const targetX = pointer ? pointer.x : 1.6 * Math.sin(seconds * .8);
@@ -97,6 +102,7 @@ function draw(now) {
   const follow = 1 - Math.exp(-Math.max(0, now - lastDraw) / 95);
   gazeX = motion && !inspect ? gazeX + (targetX - gazeX) * follow : 0;
   gazeY = motion && !inspect ? gazeY + (targetY - gazeY) * follow : 0;
+  tilt = motion && !inspect ? tilt + ((expressionTilts[expression] ?? 0) - tilt) * follow : 0;
   lastDraw = now;
 
   for (const part of parts) {
@@ -127,10 +133,12 @@ function draw(now) {
     }
     const transforms = [];
     if (motion && !inspect && id !== "bottom") {
-      transforms.push(`translate(0 ${rise})`);
       if (head) {
-        transforms.push(`rotate(${sway * 1.7} ${headX} ${headY})`);
+        transforms.push(`translate(0 ${rise})`);
+        transforms.push(`rotate(${tilt + sway * 1.7} ${headX} ${headY})`);
         transforms.push(`translate(0 ${headY}) scale(1 ${1 - nod * .024}) translate(0 ${-headY})`);
+      } else {
+        transforms.push(`translate(0 ${waistY}) scale(1 ${1 + stretch}) translate(0 ${-waistY})`);
       }
       if (["hair_back", "hair_left", "hair_right"].includes(id)) {
         const [x, y] = pivot;

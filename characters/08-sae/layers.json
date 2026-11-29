@@ -97,7 +97,9 @@
     "relieved": "释然",
     "focused": "认真",
     "worried": "担心",
-    "determined": "下定决心"
+    "determined": "下定决心",
+    "puzzled": "疑惑",
+    "tearful": "忍泪"
   },
   "layers": [
     {
@@ -267,7 +269,9 @@
         "thoughtful": "parts/iris_right.thoughtful.svg",
         "focused": "parts/iris_right.focused.svg",
         "worried": "parts/iris_right.worried.svg",
-        "determined": "parts/iris_right.determined.svg"
+        "determined": "parts/iris_right.determined.svg",
+        "puzzled": "parts/iris_right.puzzled.svg",
+        "tearful": "parts/iris_right.tearful.svg"
       },
       "hiddenIn": [
         "happy",
@@ -289,7 +293,9 @@
         "thoughtful": "parts/glint_right.thoughtful.svg",
         "focused": "parts/glint_right.focused.svg",
         "worried": "parts/glint_right.worried.svg",
-        "determined": "parts/glint_right.determined.svg"
+        "determined": "parts/glint_right.determined.svg",
+        "puzzled": "parts/glint_right.puzzled.svg",
+        "tearful": "parts/glint_right.tearful.svg"
       },
       "hiddenIn": [
         "happy",
@@ -324,7 +330,9 @@
       ],
       "group": "eye_right",
       "file": "parts/lid_lower_right.svg",
-      "variants": {},
+      "variants": {
+        "tearful": "parts/lid_lower_right.tearful.svg"
+      },
       "hiddenIn": [
         "happy",
         "blink",
@@ -354,7 +362,9 @@
         "relieved": "parts/brow_right.relieved.svg",
         "focused": "parts/brow_right.focused.svg",
         "worried": "parts/brow_right.worried.svg",
-        "determined": "parts/brow_right.determined.svg"
+        "determined": "parts/brow_right.determined.svg",
+        "puzzled": "parts/brow_right.puzzled.svg",
+        "tearful": "parts/brow_right.tearful.svg"
       },
       "hiddenIn": []
     },
@@ -387,7 +397,9 @@
         "thoughtful": "parts/iris_left.thoughtful.svg",
         "focused": "parts/iris_left.focused.svg",
         "worried": "parts/iris_left.worried.svg",
-        "determined": "parts/iris_left.determined.svg"
+        "determined": "parts/iris_left.determined.svg",
+        "puzzled": "parts/iris_left.puzzled.svg",
+        "tearful": "parts/iris_left.tearful.svg"
       },
       "hiddenIn": [
         "happy",
@@ -408,7 +420,9 @@
         "thoughtful": "parts/glint_left.thoughtful.svg",
         "focused": "parts/glint_left.focused.svg",
         "worried": "parts/glint_left.worried.svg",
-        "determined": "parts/glint_left.determined.svg"
+        "determined": "parts/glint_left.determined.svg",
+        "puzzled": "parts/glint_left.puzzled.svg",
+        "tearful": "parts/glint_left.tearful.svg"
       },
       "hiddenIn": [
         "happy",
@@ -441,7 +455,9 @@
       ],
       "group": "eye_left",
       "file": "parts/lid_lower_left.svg",
-      "variants": {},
+      "variants": {
+        "tearful": "parts/lid_lower_left.tearful.svg"
+      },
       "hiddenIn": [
         "happy",
         "blink",
@@ -470,7 +486,9 @@
         "relieved": "parts/brow_left.relieved.svg",
         "focused": "parts/brow_left.focused.svg",
         "worried": "parts/brow_left.worried.svg",
-        "determined": "parts/brow_left.determined.svg"
+        "determined": "parts/brow_left.determined.svg",
+        "puzzled": "parts/brow_left.puzzled.svg",
+        "tearful": "parts/brow_left.tearful.svg"
       },
       "hiddenIn": []
     },
@@ -497,7 +515,9 @@
         "relieved": "parts/mouth.relieved.svg",
         "focused": "parts/mouth.focused.svg",
         "worried": "parts/mouth.worried.svg",
-        "determined": "parts/mouth.determined.svg"
+        "determined": "parts/mouth.determined.svg",
+        "puzzled": "parts/mouth.puzzled.svg",
+        "tearful": "parts/mouth.tearful.svg"
       },
       "hiddenIn": []
     },
