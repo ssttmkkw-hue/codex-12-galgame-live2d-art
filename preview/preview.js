@@ -12,7 +12,7 @@ const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
-  stifled_laugh: -2, sigh: 1,
+  stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -112,10 +112,13 @@ function draw(now) {
   const [headX, headY] = current.groupPivots.head;
   const [waistX, waistY] = current.groupPivots.body;
   const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
-  const nod = Math.sin(Math.PI * settle) ** 2;
+  const realization = expression === "realization";
+  const nod = realization ? 0 : Math.sin(Math.PI * settle) ** 2;
+  const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
+  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : 0;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
-  const stretch = .015 * breathing - .012 * exhale;
+  const stretch = .015 * breathing - .012 * exhale + .009 * lift;
   const rise = (headY - waistY) * stretch;
   const shoulderSkew = .7 * Math.sin(seconds * .72);
   const neckShift = (headY - waistY) * Math.tan(shoulderSkew * Math.PI / 180);
@@ -173,7 +176,7 @@ function draw(now) {
         transforms.push(
           `translate(${headX} ${headY})`,
           `skewX(${-headTurn * .7})`,
-          `scale(${sideScale} ${1 - nod * .024})`,
+          `scale(${sideScale} ${1 - nod * .024 + lift * .019})`,
           `translate(${-headX} ${-headY})`,
         );
       } else {
@@ -193,7 +196,7 @@ function draw(now) {
       }
       if (brow) {
         const dip = staticClosed || browSideClosed ? 0 : blink * 1.25;
-        transforms.push(`translate(0 ${dip - nod * .95 + gazeY * .2})`);
+        transforms.push(`translate(0 ${dip - nod * .95 - lift * 1.9 + gazeY * .2})`);
       }
       if (eyeBlink && !useClosedLid) {
         const y = pivot[1];

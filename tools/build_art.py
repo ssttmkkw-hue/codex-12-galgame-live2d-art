@@ -21,6 +21,7 @@ EXPRESSIONS = {
     "skeptical": "半信半疑", "flustered": "慌张",
     "listening": "专注倾听", "tearful_smile": "含泪微笑",
     "stifled_laugh": "忍笑", "sigh": "轻叹",
+    "realization": "恍然大悟", "wry_smile": "苦笑",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -248,6 +249,7 @@ def make_character(index, design):
          "flustered":stronger,
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
+         "wry_smile":f'<g opacity=".4">{stronger}</g>',
          "pout":f'<g opacity=".72">{stronger}</g>',"delighted":f'<g opacity=".86">{blush}</g>',
          "relieved":f'<g opacity=".72">{blush}</g>'})
 
@@ -303,7 +305,8 @@ def make_character(index, design):
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
-        closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
+        closed = line(f"M137 {190+dy}Q163 {203+dy} 190 {188+dy}","#513344",3.3)
+        closed += line(f"M139 {191+dy}l-5 -1","#513344",1.6)
         joyful = line("M137 191Q162 170 190 189","#513344",3.5)+line("M141 188l-6 -1","#513344",1.6)
         relaxed = line("M137 190Q161 196 190 188","#513344",2.7)+line("M139 191l-5 -2","#513344",1.5)
         upper += line(f"M144 {175+dy}Q164 {rise-9} 187 {181+dy}",
@@ -356,10 +359,25 @@ def make_character(index, design):
             "tearful_smile":"M140 169Q161 170 184 155",
             "stifled_laugh":"M140 167Q156 151 182 162" if mirrored else "M140 167Q156 157 182 164",
             "sigh":"M141 167Q161 167 182 161",
+            "realization":"M140 158Q159 143 183 153" if mirrored else "M140 161Q159 149 183 156",
+            "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
         add(f"brow_{side}",label+"眉",brow_art["neutral"],[165 if not mirrored else 255,164],"head",brow_art)
+
+        # Shape the complete eye, including its aperture, without changing the shared pivot.
+        for layer in layers:
+            if layer["group"] != group:
+                continue
+            for expression, scale in (("realization",1.18),("wry_smile",.64 if mirrored else .78)):
+                y = origin[1]
+                transform = f"translate(0 {y}) scale(1 {scale}) translate(0 {-y})"
+                layer["variants"][expression] = layer["art"].replace(
+                    "<g", f'<g transform="{transform}"', 1
+                ) if layer["id"].startswith(("iris_", "glint_")) else (
+                    f'<g transform="{transform}">{layer["art"]}</g>'
+                )
 
     def open_mouth(d, inside):
         return path(d,"#8e495f","#a45b68",1.4) + path(inside,"#eea29d")
@@ -381,6 +399,10 @@ def make_character(index, design):
          "stifled_laugh":line("M198 229Q202 233 207 232Q218 238 224 225","#a65865",2.2),
          "sigh":open_mouth("M203 232Q211 227 219 232Q219 239 211 240Q204 239 203 232Z",
                            "M206 236Q212 233 217 236Q212 241 206 236Z"),
+         "realization":open_mouth("M199 229Q210 224 222 229Q218 242 209 243Q202 242 199 229Z",
+                                  "M204 239Q211 234 217 238Q212 245 204 239Z"),
+         "wry_smile":line("M196 232Q202 229 210 233Q219 236 225 228","#a65865",2.1) +
+                     line("M224 227q2 0 3 2","#b5757c",1),
          "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
          "worried":open_mouth("M201 235Q206 227 216 229Q221 231 221 236Q210 233 201 235Z",
                               "M205 234Q211 231 217 234Z"),
@@ -435,6 +457,10 @@ def make_character(index, design):
     fringe += path("M103 125Q141 115 171 100Q201 85 220 88Q191 94 167 110Q141 124 103 125Z",
                    light,extra='opacity=".38"')
     fringe += path("M233 88Q274 85 309 109Q273 93 237 94Z",light,extra='opacity=".28"')
+    fringe += path("M103 134Q133 128 164 112Q145 126 121 135Q110 139 103 137Z",
+                   "#ffe5bd",extra='opacity=".31"')
+    fringe += path("M242 101Q272 98 305 119Q276 106 254 105Z",
+                   "#ffebca",extra='opacity=".28"')
     # Tapered strands follow each side of the crown and stay inside the cut.
     for n in range(5):
         x = 137 + n*13
