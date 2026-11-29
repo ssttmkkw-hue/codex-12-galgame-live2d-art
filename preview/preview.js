@@ -15,6 +15,10 @@ let motion = !reducedMotion.matches;
 let talk = false;
 let start = performance.now();
 let expressionStart = start;
+let lastDraw = start;
+let pointer = null;
+let gazeX = 0;
+let gazeY = 0;
 
 function buttons(container, entries, change) {
   return entries.map(([value, title]) => {
@@ -88,8 +92,12 @@ function draw(now) {
   const [headX, headY] = current.groupPivots.head;
   const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
   const nod = Math.sin(Math.PI * settle) ** 2;
-  const gazeX = 1.6 * Math.sin(seconds * .8);
-  const gazeY = .7 * Math.sin(seconds * .58);
+  const targetX = pointer ? pointer.x : 1.6 * Math.sin(seconds * .8);
+  const targetY = pointer ? pointer.y : .7 * Math.sin(seconds * .58);
+  const follow = 1 - Math.exp(-Math.max(0, now - lastDraw) / 95);
+  gazeX = motion && !inspect ? gazeX + (targetX - gazeX) * follow : 0;
+  gazeY = motion && !inspect ? gazeY + (targetY - gazeY) * follow : 0;
+  lastDraw = now;
 
   for (const part of parts) {
     const { id, group, node, variants, art, hiddenIn, pivot } = part;
@@ -158,5 +166,16 @@ motionButton.addEventListener("click", () => { motion = !motion; updateAnimation
 talkButton.addEventListener("click", () => { talk = !talk; updateAnimation(); });
 reducedMotion.addEventListener("change", event => { motion = !event.matches; updateAnimation(); });
 layerSelect.addEventListener("change", () => draw(performance.now()));
+svg.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse") return;
+  const point = new DOMPoint(event.clientX, event.clientY)
+    .matrixTransform(svg.getScreenCTM().inverse());
+  const clamp = value => Math.max(-1, Math.min(1, value));
+  pointer = {
+    x: 3.4 * clamp((point.x - 210) / 170),
+    y: 2 * clamp((point.y - 188) / 170),
+  };
+});
+svg.addEventListener("pointerleave", () => { pointer = null; });
 choose(cast[0].id);
 updateAnimation();

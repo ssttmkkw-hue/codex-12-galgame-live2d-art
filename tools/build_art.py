@@ -13,6 +13,7 @@ EXPRESSIONS = {
     "angry": "生气", "surprise": "惊讶", "sad": "悲伤", "blink": "眨眼",
     "wink": "俏皮眨眼", "thoughtful": "若有所思",
     "relieved": "释然", "focused": "认真",
+    "worried": "担心", "determined": "下定决心",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved"}
 RIG = {
@@ -76,8 +77,14 @@ def make_character(index, design):
         layers.append(dict(id=key, part=part, pivot=pivot, group=group,
                            art=art, variants=variants or {}))
 
+    defs += (
+        gradient("hair-rim", [(0,"#ffe4b0",.8),(45,light,.32),(75,light,0)]) +
+        f'<clipPath id="rear-mask">{path(rear,"#fff")}</clipPath>'
+    )
     add("hair_back", "后发", path(rear,hg,shadow,2) +
-        line(BACK_STRANDS[index],light,2,'opacity=".53"'),
+        '<g clip-path="url(#rear-mask)">' +
+        line(rear,hue("hair-rim"),5) +
+        line(BACK_STRANDS[index],light,2,'opacity=".53"') + "</g>",
         [210,135],"head")
     skirt = style in {"shirt","cardigan","overall","vest"}
     if skirt:
@@ -221,15 +228,22 @@ def make_character(index, design):
                 line("M155 193Q162 203 174 195","#ffe5a6",1.5,'opacity=".82"') +
                 line("M155 189l1 3m3 1l1 3m5 -2v3m5 -4l-1 3m5 -7l-1 3","#fff2cf",.85,'opacity=".62"'))
         light_x = 171 if mirrored else 159
+        iris_width, iris_height = (
+            (1.00,1.03), (.93,.91), (1.03,1.06), (.96,.94),
+            (1.06,1.08), (.91,.98), (.97,.91), (1.02,.99),
+        )[index]
+        iris_scale = f"translate(165 187) scale({iris_width} {iris_height}) translate(-165 -187)"
         shine = (ellipse(light_x,181,4.2,3,"#fff9ea") +
                  ellipse(330-light_x,194,2,1.35,"#fff1da") +
                  ellipse(light_x-2,186,1,1,"#fce4bb"))
         for key, title, art in (("iris","虹膜与瞳孔",pupil),("glint","眼高光",shine)):
             masked = f'<g clip-path="url(#{clip})"><g>'
-            eye_art = f"<g{tx}>{art}</g>"
+            eye_art = f'<g{tx}><g transform="{iris_scale}">{art}</g></g>'
             add(f"{key}_{side}",label+title,masked+eye_art+"</g></g>",origin,group,
                 {"thoughtful":masked+f'<g transform="translate(4 2)">{eye_art}</g></g></g>',
-                 "focused":masked+f'<g transform="translate(0 -2)">{eye_art}</g></g></g>'})
+                 "focused":masked+f'<g transform="translate(0 -2)">{eye_art}</g></g></g>',
+                 "worried":masked+f'<g transform="translate(-3 3)">{eye_art}</g></g></g>',
+                 "determined":masked+f'<g transform="translate(0 -3)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
         closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
@@ -250,6 +264,8 @@ def make_character(index, design):
             "thoughtful":"M141 168Q159 159 183 164" if mirrored else "M141 166Q160 166 184 171",
             "relieved":"M142 168Q161 162 181 167",
             "focused":"M140 163Q161 160 184 169",
+            "worried":"M139 171Q162 169 184 154" if mirrored else "M141 168Q163 166 184 156",
+            "determined":"M139 161Q156 159 172 168Q179 171 186 171",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -269,7 +285,10 @@ def make_character(index, design):
          "wink":line("M195 231Q209 241 225 226","#ac5964",2.2),
          "thoughtful":line("M204 234Q211 231 219 233","#a76068",1.8),
          "relieved":line("M198 230Q210 240 223 229","#ac5964",2),
-         "focused":line("M198 233Q209 229 222 232","#9d5360",2.15)})
+         "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
+         "worried":open_mouth("M201 235Q206 227 216 229Q221 231 221 236Q210 233 201 235Z",
+                              "M205 234Q211 231 217 234Z"),
+         "determined":line("M197 234Q210 237 223 231","#9d5360",2.1)})
     sides = [
         ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
         ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),
@@ -370,7 +389,7 @@ def export(cid, name, age, personality, story, outfit, hairstyle, colors, defs, 
 | --- | --- |
 {palette}
 
-默认半身站姿和十一张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
+默认半身站姿和 {len(EXPRESSIONS)-1} 张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
 """,encoding="utf-8")
     return dict(id=cid,name=name,age=age,personality=personality,story=story,
                 outfit=outfit,hairstyle=hairstyle,colors=colors,defs=defs,
