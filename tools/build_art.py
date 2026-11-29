@@ -23,6 +23,7 @@ EXPRESSIONS = {
     "stifled_laugh": "忍笑", "sigh": "轻叹",
     "realization": "恍然大悟", "wry_smile": "苦笑",
     "hesitant": "欲言又止", "proud": "小得意",
+    "called": "闻声回望",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -294,7 +295,8 @@ def make_character(index, design):
             (1.06,1.08), (.91,.98), (.97,.91), (1.02,.99),
         )[index]
         iris_scale = f"translate(165 187) scale({iris_width} {iris_height}) translate(-165 -187)"
-        shine = (ellipse(light_x,181,4.2,3,"#fff9ea") +
+        shine = (ellipse(light_x,181,5.5,3.8,"#ffe6b4",'opacity=".28"') +
+                 ellipse(light_x,181,4.2,3,"#fff9ea") +
                  ellipse(330-light_x,194,2,1.35,"#fff1da") +
                  ellipse(light_x-2,186,1,1,"#fce4bb") +
                  ellipse(165,199,.95,.65,"#fff3d4", 'opacity=".88"') +
@@ -318,6 +320,7 @@ def make_character(index, design):
                  "tearful_smile":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
+                 "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
@@ -378,6 +381,7 @@ def make_character(index, design):
             "realization":"M140 158Q159 143 183 153" if mirrored else "M140 161Q159 149 183 156",
             "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
+            "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
             "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
         }
         shade = shadow if index!=5 else "#81788d"
@@ -389,6 +393,7 @@ def make_character(index, design):
             "wry_smile": .64 if mirrored else .78,
             "hesitant": .72 if mirrored else .79,
             "proud": .62 if mirrored else .74,
+            "called": 1.09 if mirrored else .94,
         }
         # Shape the complete eye, including its aperture, without changing the shared pivot.
         for layer in layers:
@@ -430,6 +435,8 @@ def make_character(index, design):
                                "M208 235Q212 233 215 235Q212 237 208 235Z"),
          "proud":line("M195 231Q204 231 209 234Q216 236 226 225","#a65865",2.25) +
                  line("M209 239q5 1 9 -2","#e7a197",1.1),
+         "called":open_mouth("M203 231Q209 232 219 228Q219 237 212 238Q205 237 203 231Z",
+                             "M208 235Q213 233 216 234Q214 238 208 235Z"),
          "wry_smile":line("M196 232Q202 229 210 233Q219 236 225 228","#a65865",2.1) +
                      line("M224 227q2 0 3 2","#b5757c",1),
          "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
@@ -494,6 +501,10 @@ def make_character(index, design):
                    "#fff2d5",1.2,'opacity=".46"')
     fringe += line("M254 100Q271 103 285 112M290 115l7 4",
                    "#fff2d5",1.05,'opacity=".32"')
+    fringe += path("M115 141Q136 136 151 127Q145 134 134 138Q123 142 115 141Z",
+                   "#ffedcf",extra='opacity=".27"')
+    fringe += path("M215 100Q229 95 246 98Q232 98 217 103Z",
+                   "#ffedcf",extra='opacity=".24"')
     # Tapered strands follow each side of the crown and stay inside the cut.
     for n in range(5):
         x = 137 + n*13

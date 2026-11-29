@@ -13,6 +13,7 @@ const expressionTilts = {
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
   stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5, hesitant: 1.4, proud: -2.8,
+  called: 1.5,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -94,6 +95,11 @@ function setExpression(value) {
   draw(expressionStart);
 }
 
+function smoothStep(progress) {
+  const t = Math.max(0, Math.min(1, progress));
+  return t * t * (3 - 2 * t);
+}
+
 function draw(now) {
   const seconds = (now - start) / 1000;
   const selected = layerSelect.value;
@@ -112,6 +118,12 @@ function draw(now) {
   const [headX, headY] = current.groupPivots.head;
   const [waistX, waistY] = current.groupPivots.body;
   const reactionTime = Math.max(0, now - expressionStart);
+  // Offset the authored sidelong gaze until it reaches the caller, then turn the head.
+  const turnToCall = animate && expression === "called";
+  const callGaze = turnToCall ? 7 * (smoothStep(reactionTime / 150) - 1) : 0;
+  const callTurn = turnToCall
+    ? 2.6 * (smoothStep((reactionTime - 120) / 280) - smoothStep((reactionTime - 490) / 490))
+    : 0;
   const settle = Math.min(1, reactionTime / 560);
   const hesitation = expression === "hesitant"
     ? Math.sin(Math.PI * Math.min(1, reactionTime / 980)) ** 2 : 0;
@@ -119,7 +131,7 @@ function draw(now) {
     ? Math.sin(Math.PI * Math.min(1, reactionTime / 840) ** .72) ** 2 : 0;
   const realization = expression === "realization";
   const nod = expression === "hesitant" ? hesitation * 1.15 :
-    realization || expression === "proud" ? 0 : Math.sin(Math.PI * settle) ** 2;
+    realization || expression === "proud" || expression === "called" ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
@@ -136,13 +148,13 @@ function draw(now) {
   const follow = 1 - Math.exp(-elapsed / 95);
   gazeX = animate ? gazeX + (targetX - gazeX) * follow : 0;
   gazeY = animate ? gazeY + (targetY - gazeY) * follow : 0;
-  const targetTilt = (expressionTilts[expression] ?? 0) + gazeX * .32;
+  const targetTilt = (expressionTilts[expression] ?? 0) * (turnToCall ? smoothStep((reactionTime - 120) / 280) : 1) + gazeX * .32;
   tilt = animate ? tilt + (targetTilt - tilt) * (1 - Math.exp(-elapsed / 180)) : 0;
   // Let the eyes lead before the head follows around the neck pivot.
   const turnFollow = 1 - Math.exp(-elapsed / 220);
-  headTurn = animate ? headTurn + (gazeX - headTurn) * turnFollow : 0;
+  headTurn = animate ? headTurn + (gazeX + callTurn - headTurn) * turnFollow : 0;
   const sideScale = 1 - .022 * Math.abs(headTurn) / 3.4;
-  const headAngle = tilt + sway * 1.7;
+  const headAngle = tilt + sway * 1.7 + callTurn * .65;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
     : headAngle;
@@ -171,7 +183,7 @@ function draw(now) {
     if (id.startsWith("iris_") || id.startsWith("glint_")) {
       const gaze = node.firstElementChild.firstElementChild;
       if (motion && !inspect && !hidden) {
-        gaze.setAttribute("transform", `translate(${gazeX} ${gazeY})`);
+        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY})`);
       } else {
         gaze.removeAttribute("transform");
       }
