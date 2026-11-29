@@ -103,7 +103,9 @@
     "knowing": "会心一笑",
     "squint": "眯眼笑",
     "sleepy": "困倦",
-    "awkward": "尴尬一笑"
+    "awkward": "尴尬一笑",
+    "pout": "赌气",
+    "delighted": "惊喜"
   },
   "layers": [
     {
@@ -241,6 +243,8 @@
         "squint": "parts/blush.squint.svg",
         "angry": "parts/blush.angry.svg",
         "awkward": "parts/blush.awkward.svg",
+        "pout": "parts/blush.pout.svg",
+        "delighted": "parts/blush.delighted.svg",
         "relieved": "parts/blush.relieved.svg"
       },
       "hiddenIn": []
@@ -281,6 +285,8 @@
         "puzzled": "parts/iris_right.puzzled.svg",
         "tearful": "parts/iris_right.tearful.svg",
         "awkward": "parts/iris_right.awkward.svg",
+        "pout": "parts/iris_right.pout.svg",
+        "delighted": "parts/iris_right.delighted.svg",
         "knowing": "parts/iris_right.knowing.svg"
       },
       "hiddenIn": [
@@ -309,6 +315,8 @@
         "puzzled": "parts/glint_right.puzzled.svg",
         "tearful": "parts/glint_right.tearful.svg",
         "awkward": "parts/glint_right.awkward.svg",
+        "pout": "parts/glint_right.pout.svg",
+        "delighted": "parts/glint_right.delighted.svg",
         "knowing": "parts/glint_right.knowing.svg"
       },
       "hiddenIn": [
@@ -388,7 +396,9 @@
         "knowing": "parts/brow_right.knowing.svg",
         "squint": "parts/brow_right.squint.svg",
         "sleepy": "parts/brow_right.sleepy.svg",
-        "awkward": "parts/brow_right.awkward.svg"
+        "awkward": "parts/brow_right.awkward.svg",
+        "pout": "parts/brow_right.pout.svg",
+        "delighted": "parts/brow_right.delighted.svg"
       },
       "hiddenIn": []
     },
@@ -427,6 +437,8 @@
         "puzzled": "parts/iris_left.puzzled.svg",
         "tearful": "parts/iris_left.tearful.svg",
         "awkward": "parts/iris_left.awkward.svg",
+        "pout": "parts/iris_left.pout.svg",
+        "delighted": "parts/iris_left.delighted.svg",
         "knowing": "parts/iris_left.knowing.svg"
       },
       "hiddenIn": [
@@ -454,6 +466,8 @@
         "puzzled": "parts/glint_left.puzzled.svg",
         "tearful": "parts/glint_left.tearful.svg",
         "awkward": "parts/glint_left.awkward.svg",
+        "pout": "parts/glint_left.pout.svg",
+        "delighted": "parts/glint_left.delighted.svg",
         "knowing": "parts/glint_left.knowing.svg"
       },
       "hiddenIn": [
@@ -530,7 +544,9 @@
         "knowing": "parts/brow_left.knowing.svg",
         "squint": "parts/brow_left.squint.svg",
         "sleepy": "parts/brow_left.sleepy.svg",
-        "awkward": "parts/brow_left.awkward.svg"
+        "awkward": "parts/brow_left.awkward.svg",
+        "pout": "parts/brow_left.pout.svg",
+        "delighted": "parts/brow_left.delighted.svg"
       },
       "hiddenIn": []
     },
@@ -563,6 +579,8 @@
         "knowing": "parts/mouth.knowing.svg",
         "squint": "parts/mouth.squint.svg",
         "sleepy": "parts/mouth.sleepy.svg",
+        "pout": "parts/mouth.pout.svg",
+        "delighted": "parts/mouth.delighted.svg",
         "awkward": "parts/mouth.awkward.svg"
       },
       "hiddenIn": []

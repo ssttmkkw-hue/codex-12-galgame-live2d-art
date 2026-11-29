@@ -10,14 +10,17 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ns = "http://www.w3.org/2000/svg";
 const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
-  sleepy: 3, awkward: -3,
+  sleepy: 3, awkward: -3, pout: -4, delighted: 2,
 };
+const blinkTimes = [2.8, 6.7, 7.14, 11.9];
+const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
 let current;
 let parts = [];
 let expression = "neutral";
 let motion = !reducedMotion.matches;
 let talk = false;
 let start = performance.now();
+let speechStart = start;
 let expressionStart = start;
 let lastDraw = start;
 let pointer = null;
@@ -73,6 +76,8 @@ function choose(id) {
   drawing.replaceChildren(...parts.map(part => part.node));
   tilt = 0;
   delayedHeadAngle = 0;
+  gazeX = 0;
+  gazeY = 0;
   setExpression("neutral");
 }
 
@@ -91,11 +96,15 @@ function draw(now) {
   const inspect = selected !== "";
   const breathing = motion ? (1 - Math.cos(seconds * 1.6)) / 2 : 0;
   const sway = motion ? Math.sin(seconds * 0.95) : 0;
-  const blinkPhase = (seconds % 4.1 - 3.78) / 0.32;
-  const blink = motion && !inspect && blinkPhase > 0 && blinkPhase < 1
-    ? Math.sin(Math.PI * blinkPhase) ** 2 : 0;
-  const speech = [expression, "ajar", "open", "ajar", expression, "ajar", expression, expression];
-  const mouth = speech[Math.floor(seconds * 10) % speech.length];
+  const animate = motion && !inspect;
+  const blinkTime = seconds % 15;
+  const blinkStart = animate && blinkTimes.find(time => blinkTime >= time && blinkTime < time + .26);
+  const blinkPhase = blinkStart ? (blinkTime - blinkStart) / .26 : 0;
+  const blink = blinkPhase < .36
+    ? Math.sin(Math.PI / 2 * blinkPhase / .36) ** 2
+    : Math.sin(Math.PI / 2 * (1 - blinkPhase) / .64) ** 2;
+  const speechStep = Math.floor(Math.max(0, now - speechStart) / 100) % speech.length;
+  const mouth = speech[speechStep] === "expression" ? expression : speech[speechStep];
   const [headX, headY] = current.groupPivots.head;
   const [, waistY] = current.groupPivots.body;
   const stretch = .015 * breathing;
@@ -110,7 +119,6 @@ function draw(now) {
   gazeY = motion && !inspect ? gazeY + (targetY - gazeY) * follow : 0;
   tilt = motion && !inspect ? tilt + ((expressionTilts[expression] ?? 0) - tilt) * follow : 0;
   const headAngle = tilt + sway * 1.7;
-  const animate = motion && !inspect;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
     : headAngle;
@@ -190,7 +198,11 @@ function updateAnimation() {
 }
 
 motionButton.addEventListener("click", () => { motion = !motion; updateAnimation(); });
-talkButton.addEventListener("click", () => { talk = !talk; updateAnimation(); });
+talkButton.addEventListener("click", () => {
+  talk = !talk;
+  if (talk) speechStart = performance.now();
+  updateAnimation();
+});
 reducedMotion.addEventListener("change", event => { motion = !event.matches; updateAnimation(); });
 layerSelect.addEventListener("change", () => draw(performance.now()));
 svg.addEventListener("pointermove", event => {
