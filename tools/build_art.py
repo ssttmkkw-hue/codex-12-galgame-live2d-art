@@ -12,7 +12,9 @@ EXPRESSIONS = {
     "neutral": "平常", "smile": "微笑", "happy": "开心", "shy": "害羞",
     "angry": "生气", "surprise": "惊讶", "sad": "悲伤", "blink": "眨眼",
     "wink": "俏皮眨眼", "thoughtful": "若有所思",
+    "relieved": "释然", "focused": "认真",
 }
+CLOSED_EXPRESSIONS = {"blink", "happy", "relieved"}
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
     "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
@@ -64,6 +66,7 @@ def make_character(index, design):
         gradient("iris-shadow", [(0,"#2b2236",.65),(65,"#423044",0)], "0%", "100%") +
         gradient("eye-white", [(0,"#c79fac",1),(52,"#fff7f0",1),(100,"#fffcf3",1)], "0%", "100%") +
         gradient("shine", [(0,light,0),(44,light,.68),(69,light,.23),(100,light,0)],"100%","45%") +
+        gradient("cloth-light", [(0,"#fff2ce",.58),(54,"#ffe4be",.24),(100,"#ffd7b5",0)],"100%","100%") +
         '<radialGradient id="blush"><stop stop-color="#ed8187" stop-opacity=".72"/><stop offset="100%" stop-color="#ed8187" stop-opacity="0"/></radialGradient>' +
         '<clipPath id="fringe-mask">' + path(FRINGES[index], "#fff") + '</clipPath>'
     )
@@ -104,6 +107,7 @@ def make_character(index, design):
         add(f"sleeve_{side}","右袖" if not tx else "左袖",f"<g{tx}>" +
             path("M131 300Q99 305 89 342Q76 390 72 495Q91 514 120 500L146 385Q158 344 147 313Z",sleeve_material,ink,2) +
             path("M133 327Q140 384 117 464L110 499L122 491L146 384Q157 352 148 320Z",bottom,extra='opacity=".26"') +
+            path("M106 333Q97 354 91 385Q105 372 114 343Q117 333 124 321Q112 325 106 333Z",hue("cloth-light"),extra='opacity=".75"' if not tx else 'opacity=".36"') +
             line("M89 374Q97 389 111 390M82 437Q97 447 110 443M77 478Q94 487 115 480",ink,1.5,'opacity=".32"') +
             path("M73 489Q93 504 121 490L119 506Q93 521 72 503Z",tg,ink,1.4) +
             line("M81 495L80 507M90 499L89 511M99 499L98 512M108 497L107 509",ink,1,'opacity=".32"') +
@@ -152,6 +156,12 @@ def make_character(index, design):
     elif style == "work":
         detail += path("M245 358L277 356L275 388L249 391Z",cg,ink,1.25)
         detail += line("M249 362l25 -2m-23 23l21 -2",trim,1.25,'opacity=".55"')
+    defs += f'<clipPath id="top-mask">{path(shell,"#fff")}</clipPath>'
+    detail += ('<g clip-path="url(#top-mask)">' +
+               path("M118 301Q146 299 174 293Q151 311 140 340Q128 371 131 389Q114 361 118 301Z",hue("cloth-light")) +
+               path("M121 435Q148 447 181 446Q153 455 119 446Z",hue("cloth-light")) +
+               line("M134 419Q140 426 156 429M272 433Q288 430 295 420",bottom,1.35,'opacity=".36"') +
+               "</g>")
     add("top","上衣与车线",top+detail,[210,451])
     collars = {
         "jacket": "M175 281Q209 307 244 281L255 300Q211 334 164 300Z",
@@ -192,7 +202,7 @@ def make_character(index, design):
     stronger = blush + ellipse(210,216,76,13,hue("blush"),'opacity=".67"')
     stronger += line("M143 209l-3 5m9 -5l-3 5m9 -4l-3 5m115 -6l-3 5m9 -5l-3 5m9 -4l-3 5","#da737e",1.1)
     add("blush","面颊红晕",f'<g opacity=".48">{blush}</g>',[210,212],"head",
-        {"shy":stronger,"happy":blush,"angry":blush})
+        {"shy":stronger,"happy":blush,"angry":blush,"relieved":f'<g opacity=".72">{blush}</g>'})
 
     for side, mirrored in (("right", False),("left", True)):
         tx = ' transform="translate(420 0) scale(-1 1)"' if mirrored else ""
@@ -215,15 +225,18 @@ def make_character(index, design):
                  ellipse(330-light_x,194,2,1.35,"#fff1da") +
                  ellipse(light_x-2,186,1,1,"#fce4bb"))
         for key, title, art in (("iris","虹膜与瞳孔",pupil),("glint","眼高光",shine)):
-            masked = f'<g clip-path="url(#{clip})"><g{tx}>'
-            gaze = -4 if mirrored else 4
-            add(f"{key}_{side}",label+title,masked+art+"</g></g>",origin,group,
-                {"thoughtful":masked+f'<g transform="translate({gaze} 2)">{art}</g></g></g>'})
+            masked = f'<g clip-path="url(#{clip})"><g>'
+            eye_art = f"<g{tx}>{art}</g>"
+            add(f"{key}_{side}",label+title,masked+eye_art+"</g></g>",origin,group,
+                {"thoughtful":masked+f'<g transform="translate(4 2)">{eye_art}</g></g></g>',
+                 "focused":masked+f'<g transform="translate(0 -2)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
         closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
         joyful = line("M137 191Q162 170 190 189","#513344",3.5)+line("M141 188l-6 -1","#513344",1.6)
-        lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>"}
+        relaxed = line("M137 190Q161 196 190 188","#513344",2.7)+line("M139 191l-5 -2","#513344",1.5)
+        lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>",
+                        "relieved":f"<g{tx}>{relaxed}</g>"}
         if not mirrored:
             lid_variants["wink"] = lid_variants["happy"]
         add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,lid_variants)
@@ -235,6 +248,8 @@ def make_character(index, design):
             "sad":"M139 171Q160 168 184 157", "blink":"M140 167Q158 158 182 166",
             "wink":"M140 163Q159 151 183 161" if mirrored else "M140 167Q159 158 182 166",
             "thoughtful":"M141 168Q159 159 183 164" if mirrored else "M141 166Q160 166 184 171",
+            "relieved":"M142 168Q161 162 181 167",
+            "focused":"M140 163Q161 160 184 169",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -252,7 +267,9 @@ def make_character(index, design):
          "angry":line("M198 236Q209 226 221 233","#9d4d63",2.1), "surprise":wide,
          "sad":line("M199 236Q209 228 221 234","#aa6474",1.9),"ajar":ajar,"open":wide,
          "wink":line("M195 231Q209 241 225 226","#ac5964",2.2),
-         "thoughtful":line("M204 234Q211 231 219 233","#a76068",1.8)})
+         "thoughtful":line("M204 234Q211 231 219 233","#a76068",1.8),
+         "relieved":line("M198 230Q210 240 223 229","#ac5964",2),
+         "focused":line("M198 233Q209 229 222 232","#9d5360",2.15)})
     sides = [
         ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
         ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),
@@ -305,7 +322,7 @@ def make_character(index, design):
 
 
 def hidden(key, expression):
-    closed = expression in {"blink", "happy"} or (expression == "wink" and key.endswith("_right"))
+    closed = expression in CLOSED_EXPRESSIONS or (expression == "wink" and key.endswith("_right"))
     return closed and key.startswith(("sclera_", "iris_", "glint_", "lid_lower_"))
 
 
@@ -353,7 +370,7 @@ def export(cid, name, age, personality, story, outfit, hairstyle, colors, defs, 
 | --- | --- |
 {palette}
 
-默认半身站姿和九张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
+默认半身站姿和十一张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
 """,encoding="utf-8")
     return dict(id=cid,name=name,age=age,personality=personality,story=story,
                 outfit=outfit,hairstyle=hairstyle,colors=colors,defs=defs,
@@ -379,7 +396,7 @@ if __name__ == "__main__":
     parser.add_argument("--png", action="store_true", help="also render 2× PNGs with CairoSVG")
     args = parser.parse_args()
     cast = [make_character(index, design) for index,design in enumerate(CAST)]
-    bundle = {"expressions":EXPRESSIONS,"cast":cast}
+    bundle = {"expressions":EXPRESSIONS,"closedExpressions":sorted(CLOSED_EXPRESSIONS),"cast":cast}
     (ROOT/"preview"/"art.js").write_text("window.portraitArt = "+json.dumps(bundle,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
     if args.png:
         render_png(cast)

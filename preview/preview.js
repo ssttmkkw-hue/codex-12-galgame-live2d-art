@@ -1,6 +1,6 @@
 "use strict";
 
-const { cast, expressions } = window.portraitArt;
+const { cast, expressions, closedExpressions } = window.portraitArt;
 const svg = document.querySelector("#portrait");
 const drawing = document.querySelector("#drawing");
 const layerSelect = document.querySelector("#layer");
@@ -14,6 +14,7 @@ let expression = "neutral";
 let motion = !reducedMotion.matches;
 let talk = false;
 let start = performance.now();
+let expressionStart = start;
 
 function buttons(container, entries, change) {
   return entries.map(([value, title]) => {
@@ -65,10 +66,11 @@ function choose(id) {
 
 function setExpression(value) {
   expression = value;
+  expressionStart = performance.now();
   pressed(expressionButtons, value);
   document.querySelector("#portrait-name").textContent = `${current.name} · ${expressions[expression]}`;
   document.querySelector("#download").href = `../characters/${current.id}/expressions/${expression}.svg`;
-  draw(performance.now());
+  draw(expressionStart);
 }
 
 function draw(now) {
@@ -84,13 +86,17 @@ function draw(now) {
   const mouth = speech[Math.floor(seconds * 10) % speech.length];
   const rise = -2.4 * breathing;
   const [headX, headY] = current.groupPivots.head;
+  const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
+  const nod = Math.sin(Math.PI * settle) ** 2;
+  const gazeX = 1.6 * Math.sin(seconds * .8);
+  const gazeY = .7 * Math.sin(seconds * .58);
 
   for (const part of parts) {
     const { id, group, node, variants, art, hiddenIn, pivot } = part;
     const eye = group.startsWith("eye_");
     const head = eye || group === "head";
     const upperLid = id.startsWith("lid_upper_");
-    const staticClosed = expression === "blink" || expression === "happy" ||
+    const staticClosed = closedExpressions.includes(expression) ||
       (expression === "wink" && group === "eye_right");
     const eyeBlink = eye && !staticClosed ? blink : 0;
     const useClosedLid = eyeBlink > .87;
@@ -103,10 +109,21 @@ function draw(now) {
       node.innerHTML = content;
       part.content = content;
     }
+    if (id.startsWith("iris_") || id.startsWith("glint_")) {
+      const gaze = node.firstElementChild.firstElementChild;
+      if (motion && !inspect && !hidden) {
+        gaze.setAttribute("transform", `translate(${gazeX} ${gazeY})`);
+      } else {
+        gaze.removeAttribute("transform");
+      }
+    }
     const transforms = [];
     if (motion && !inspect && id !== "bottom") {
       transforms.push(`translate(0 ${rise})`);
-      if (head) transforms.push(`rotate(${sway * 1.7} ${headX} ${headY})`);
+      if (head) {
+        transforms.push(`rotate(${sway * 1.7} ${headX} ${headY})`);
+        transforms.push(`translate(0 ${headY}) scale(1 ${1 - nod * .024}) translate(0 ${-headY})`);
+      }
       if (["hair_back", "hair_left", "hair_right"].includes(id)) {
         const [x, y] = pivot;
         const direction = id === "hair_left" ? -1 : 1;
