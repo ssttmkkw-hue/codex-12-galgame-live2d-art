@@ -22,6 +22,7 @@ EXPRESSIONS = {
     "listening": "专注倾听", "tearful_smile": "含泪微笑",
     "stifled_laugh": "忍笑", "sigh": "轻叹",
     "realization": "恍然大悟", "wry_smile": "苦笑",
+    "hesitant": "欲言又止", "proud": "小得意",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -210,6 +211,17 @@ def make_character(index, design):
         collar += line("M210 280V323",trim,3)
     elif style == "vest":
         collar += path("M204 311L216 311L222 335L210 344L199 335Z",bg,ink)
+    collar_edges = {
+        "jacket": "M178 286Q207 310 237 290",
+        "shirt": "M177 285L205 301L186 324",
+        "cardigan": "M181 278Q207 289 235 279",
+        "sport": "M180 276Q193 279 205 280M215 280Q226 280 240 276",
+        "overall": "M174 287Q186 301 209 305Q228 303 241 289",
+        "coat": "M181 275Q206 285 239 275",
+        "vest": "M177 286L205 301L190 320",
+        "work": "M174 286L205 303L185 325",
+    }
+    collar += line(collar_edges[style],"#fff4d6",1.45,'opacity=".72"')
     add("collar","衣领与领饰",collar,[210,290])
 
     cheek = [0,-3,3,-2,4,-2,0,1][index]
@@ -249,6 +261,8 @@ def make_character(index, design):
          "flustered":stronger,
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
+         "hesitant":f'<g opacity=".52">{stronger}</g>',
+         "proud":f'<g opacity=".72">{blush}</g>',
          "wry_smile":f'<g opacity=".4">{stronger}</g>',
          "pout":f'<g opacity=".72">{stronger}</g>',"delighted":f'<g opacity=".86">{blush}</g>',
          "relieved":f'<g opacity=".72">{blush}</g>'})
@@ -302,6 +316,8 @@ def make_character(index, design):
                  "flustered":masked+f'<g transform="translate(2 2)">{eye_art}</g></g></g>',
                  "listening":masked+f'<g transform="translate(3 -2)">{eye_art}</g></g></g>',
                  "tearful_smile":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
+                 "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
+                 "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
@@ -360,23 +376,32 @@ def make_character(index, design):
             "stifled_laugh":"M140 167Q156 151 182 162" if mirrored else "M140 167Q156 157 182 164",
             "sigh":"M141 167Q161 167 182 161",
             "realization":"M140 158Q159 143 183 153" if mirrored else "M140 161Q159 149 183 156",
+            "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
+            "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
             "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
         add(f"brow_{side}",label+"眉",brow_art["neutral"],[165 if not mirrored else 255,164],"head",brow_art)
 
+        eye_scales = {
+            "realization": 1.18,
+            "wry_smile": .64 if mirrored else .78,
+            "hesitant": .72 if mirrored else .79,
+            "proud": .62 if mirrored else .74,
+        }
         # Shape the complete eye, including its aperture, without changing the shared pivot.
         for layer in layers:
             if layer["group"] != group:
                 continue
-            for expression, scale in (("realization",1.18),("wry_smile",.64 if mirrored else .78)):
+            for expression, scale in eye_scales.items():
                 y = origin[1]
                 transform = f"translate(0 {y}) scale(1 {scale}) translate(0 {-y})"
-                layer["variants"][expression] = layer["art"].replace(
+                art = layer["variants"].get(expression, layer["art"])
+                layer["variants"][expression] = art.replace(
                     "<g", f'<g transform="{transform}"', 1
                 ) if layer["id"].startswith(("iris_", "glint_")) else (
-                    f'<g transform="{transform}">{layer["art"]}</g>'
+                    f'<g transform="{transform}">{art}</g>'
                 )
 
     def open_mouth(d, inside):
@@ -401,6 +426,10 @@ def make_character(index, design):
                            "M206 236Q212 233 217 236Q212 241 206 236Z"),
          "realization":open_mouth("M199 229Q210 224 222 229Q218 242 209 243Q202 242 199 229Z",
                                   "M204 239Q211 234 217 238Q212 245 204 239Z"),
+         "hesitant":open_mouth("M204 233Q209 229 218 231Q216 237 211 237Q206 237 204 233Z",
+                               "M208 235Q212 233 215 235Q212 237 208 235Z"),
+         "proud":line("M195 231Q204 231 209 234Q216 236 226 225","#a65865",2.25) +
+                 line("M209 239q5 1 9 -2","#e7a197",1.1),
          "wry_smile":line("M196 232Q202 229 210 233Q219 236 225 228","#a65865",2.1) +
                      line("M224 227q2 0 3 2","#b5757c",1),
          "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
@@ -461,6 +490,10 @@ def make_character(index, design):
                    "#ffe5bd",extra='opacity=".31"')
     fringe += path("M242 101Q272 98 305 119Q276 106 254 105Z",
                    "#ffebca",extra='opacity=".28"')
+    fringe += line("M133 119Q152 114 171 103M179 100Q194 94 202 92",
+                   "#fff2d5",1.2,'opacity=".46"')
+    fringe += line("M254 100Q271 103 285 112M290 115l7 4",
+                   "#fff2d5",1.05,'opacity=".32"')
     # Tapered strands follow each side of the crown and stay inside the cut.
     for n in range(5):
         x = 137 + n*13

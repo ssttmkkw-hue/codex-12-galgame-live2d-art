@@ -12,7 +12,7 @@ const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
-  stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5,
+  stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5, hesitant: 1.4, proud: -2.8,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -111,11 +111,19 @@ function draw(now) {
   const mouth = speech[speechStep] === "expression" ? expression : speech[speechStep];
   const [headX, headY] = current.groupPivots.head;
   const [waistX, waistY] = current.groupPivots.body;
-  const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
+  const reactionTime = Math.max(0, now - expressionStart);
+  const settle = Math.min(1, reactionTime / 560);
+  const hesitation = expression === "hesitant"
+    ? Math.sin(Math.PI * Math.min(1, reactionTime / 980)) ** 2 : 0;
+  const proudLift = expression === "proud"
+    ? Math.sin(Math.PI * Math.min(1, reactionTime / 840) ** .72) ** 2 : 0;
   const realization = expression === "realization";
-  const nod = realization ? 0 : Math.sin(Math.PI * settle) ** 2;
+  const nod = expression === "hesitant" ? hesitation * 1.15 :
+    realization || expression === "proud" ? 0 : Math.sin(Math.PI * settle) ** 2;
+  const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
+  const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
-  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : 0;
+  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : proudLift * .72;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
   const stretch = .015 * breathing - .012 * exhale + .009 * lift;
@@ -153,7 +161,7 @@ function draw(now) {
     const useClosedLid = eyeBlink > .87;
     const hidden = hiddenIn.includes(expression) || (useClosedLid && !upperLid);
     node.style.display = (inspect ? id !== selected : hidden) ? "none" : "";
-    const variant = id === "mouth" && talk && !inspect ? mouth :
+    const variant = id === "mouth" ? mouthVariant :
       useClosedLid && upperLid ? "blink" : expression;
     const content = variants[variant] ?? art;
     if (part.content !== content) {
