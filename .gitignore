@@ -1,0 +1,15 @@
+.env
+.env.*
+.env.local
+refs/
+refs/**
+*.pem
+*.key
+*.p12
+node_modules/
+.DS_Store
+Thumbs.db
+# local-only commercial style references must never be committed
+/style-ref-1.png
+/style-ref-2.png
+**/style-ref-*.png
