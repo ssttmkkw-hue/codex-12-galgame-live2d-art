@@ -1,0 +1,493 @@
+{
+  "canvas": [
+    420,
+    650
+  ],
+  "origin": "top-left",
+  "order": "back-to-front",
+  "view": "人物正视图，部件左右按人物自身方向",
+  "raster": {
+    "canvas": [
+      840,
+      1300
+    ],
+    "pivotScale": 2,
+    "directory": "png",
+    "extension": ".png"
+  },
+  "groupPivots": {
+    "head": [
+      210,
+      258
+    ],
+    "body": [
+      210,
+      451
+    ],
+    "right": [
+      126,
+      326
+    ],
+    "left": [
+      294,
+      326
+    ],
+    "eye_right": [
+      165,
+      188
+    ],
+    "eye_left": [
+      255,
+      188
+    ]
+  },
+  "parameters": {
+    "ParamAngleX": [
+      -30,
+      0,
+      30
+    ],
+    "ParamAngleY": [
+      -30,
+      0,
+      30
+    ],
+    "ParamAngleZ": [
+      -30,
+      0,
+      30
+    ],
+    "ParamBreath": [
+      0,
+      0,
+      1
+    ],
+    "ParamEyeLOpen": [
+      0,
+      1,
+      1
+    ],
+    "ParamEyeROpen": [
+      0,
+      1,
+      1
+    ],
+    "ParamMouthOpenY": [
+      0,
+      0,
+      1
+    ],
+    "ParamMouthForm": [
+      -1,
+      0,
+      1
+    ]
+  },
+  "expressions": {
+    "neutral": "平常",
+    "smile": "微笑",
+    "happy": "开心",
+    "shy": "害羞",
+    "angry": "生气",
+    "surprise": "惊讶",
+    "sad": "悲伤",
+    "blink": "眨眼"
+  },
+  "layers": [
+    {
+      "id": "hair_back",
+      "part": "后发",
+      "pivot": [
+        210,
+        135
+      ],
+      "group": "head",
+      "file": "parts/hair_back.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "bottom",
+      "part": "裤装",
+      "pivot": [
+        210,
+        472
+      ],
+      "group": "body",
+      "file": "parts/bottom.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "body",
+      "part": "躯干与颈部",
+      "pivot": [
+        210,
+        443
+      ],
+      "group": "body",
+      "file": "parts/body.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "arm_right",
+      "part": "右臂与手",
+      "pivot": [
+        126,
+        326
+      ],
+      "group": "right",
+      "file": "parts/arm_right.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "sleeve_right",
+      "part": "右袖",
+      "pivot": [
+        126,
+        326
+      ],
+      "group": "right",
+      "file": "parts/sleeve_right.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "arm_left",
+      "part": "左臂与手",
+      "pivot": [
+        294,
+        326
+      ],
+      "group": "left",
+      "file": "parts/arm_left.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "sleeve_left",
+      "part": "左袖",
+      "pivot": [
+        294,
+        326
+      ],
+      "group": "left",
+      "file": "parts/sleeve_left.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "top",
+      "part": "上衣与车线",
+      "pivot": [
+        210,
+        451
+      ],
+      "group": "body",
+      "file": "parts/top.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "collar",
+      "part": "衣领与领饰",
+      "pivot": [
+        210,
+        290
+      ],
+      "group": "body",
+      "file": "parts/collar.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "face",
+      "part": "脸与耳",
+      "pivot": [
+        210,
+        258
+      ],
+      "group": "head",
+      "file": "parts/face.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "blush",
+      "part": "面颊红晕",
+      "pivot": [
+        210,
+        212
+      ],
+      "group": "head",
+      "file": "parts/blush.svg",
+      "variants": {
+        "shy": "parts/blush.shy.svg",
+        "happy": "parts/blush.happy.svg",
+        "angry": "parts/blush.angry.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "sclera_right",
+      "part": "右眼白",
+      "pivot": [
+        165,
+        188
+      ],
+      "group": "eye_right",
+      "file": "parts/sclera_right.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "iris_right",
+      "part": "右虹膜与瞳孔",
+      "pivot": [
+        165,
+        188
+      ],
+      "group": "eye_right",
+      "file": "parts/iris_right.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "glint_right",
+      "part": "右眼高光",
+      "pivot": [
+        165,
+        188
+      ],
+      "group": "eye_right",
+      "file": "parts/glint_right.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "lid_upper_right",
+      "part": "右上眼睑",
+      "pivot": [
+        165,
+        188
+      ],
+      "group": "eye_right",
+      "file": "parts/lid_upper_right.svg",
+      "variants": {
+        "blink": "parts/lid_upper_right.blink.svg",
+        "happy": "parts/lid_upper_right.happy.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "lid_lower_right",
+      "part": "右下眼睑",
+      "pivot": [
+        165,
+        188
+      ],
+      "group": "eye_right",
+      "file": "parts/lid_lower_right.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "brow_right",
+      "part": "右眉",
+      "pivot": [
+        165,
+        164
+      ],
+      "group": "head",
+      "file": "parts/brow_right.svg",
+      "variants": {
+        "smile": "parts/brow_right.smile.svg",
+        "happy": "parts/brow_right.happy.svg",
+        "shy": "parts/brow_right.shy.svg",
+        "angry": "parts/brow_right.angry.svg",
+        "surprise": "parts/brow_right.surprise.svg",
+        "sad": "parts/brow_right.sad.svg",
+        "blink": "parts/brow_right.blink.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "sclera_left",
+      "part": "左眼白",
+      "pivot": [
+        255,
+        188
+      ],
+      "group": "eye_left",
+      "file": "parts/sclera_left.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "iris_left",
+      "part": "左虹膜与瞳孔",
+      "pivot": [
+        255,
+        188
+      ],
+      "group": "eye_left",
+      "file": "parts/iris_left.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "glint_left",
+      "part": "左眼高光",
+      "pivot": [
+        255,
+        188
+      ],
+      "group": "eye_left",
+      "file": "parts/glint_left.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "lid_upper_left",
+      "part": "左上眼睑",
+      "pivot": [
+        255,
+        188
+      ],
+      "group": "eye_left",
+      "file": "parts/lid_upper_left.svg",
+      "variants": {
+        "blink": "parts/lid_upper_left.blink.svg",
+        "happy": "parts/lid_upper_left.happy.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "lid_lower_left",
+      "part": "左下眼睑",
+      "pivot": [
+        255,
+        188
+      ],
+      "group": "eye_left",
+      "file": "parts/lid_lower_left.svg",
+      "variants": {},
+      "hiddenIn": [
+        "happy",
+        "blink"
+      ]
+    },
+    {
+      "id": "brow_left",
+      "part": "左眉",
+      "pivot": [
+        255,
+        164
+      ],
+      "group": "head",
+      "file": "parts/brow_left.svg",
+      "variants": {
+        "smile": "parts/brow_left.smile.svg",
+        "happy": "parts/brow_left.happy.svg",
+        "shy": "parts/brow_left.shy.svg",
+        "angry": "parts/brow_left.angry.svg",
+        "surprise": "parts/brow_left.surprise.svg",
+        "sad": "parts/brow_left.sad.svg",
+        "blink": "parts/brow_left.blink.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "mouth",
+      "part": "口型",
+      "pivot": [
+        210,
+        232
+      ],
+      "group": "head",
+      "file": "parts/mouth.svg",
+      "variants": {
+        "smile": "parts/mouth.smile.svg",
+        "happy": "parts/mouth.happy.svg",
+        "shy": "parts/mouth.shy.svg",
+        "angry": "parts/mouth.angry.svg",
+        "surprise": "parts/mouth.surprise.svg",
+        "sad": "parts/mouth.sad.svg",
+        "ajar": "parts/mouth.ajar.svg",
+        "open": "parts/mouth.open.svg"
+      },
+      "hiddenIn": []
+    },
+    {
+      "id": "hair_right",
+      "part": "右侧发",
+      "pivot": [
+        124,
+        142
+      ],
+      "group": "head",
+      "file": "parts/hair_right.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "hair_left",
+      "part": "左侧发",
+      "pivot": [
+        296,
+        142
+      ],
+      "group": "head",
+      "file": "parts/hair_left.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "hair_front",
+      "part": "前发",
+      "pivot": [
+        210,
+        100
+      ],
+      "group": "head",
+      "file": "parts/hair_front.svg",
+      "variants": {},
+      "hiddenIn": []
+    },
+    {
+      "id": "accessory",
+      "part": "发饰",
+      "pivot": [
+        210,
+        130
+      ],
+      "group": "head",
+      "file": "parts/accessory.svg",
+      "variants": {},
+      "hiddenIn": []
+    }
+  ]
+}

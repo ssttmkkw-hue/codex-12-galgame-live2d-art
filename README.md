@@ -8,6 +8,6 @@
 - 一个角色一个文件夹：`characters/<id>/`
 - 进度见 [docs/PROGRESS.md](docs/PROGRESS.md)，制作要求见 [docs/BRIEF.md](docs/BRIEF.md)
 
-本仓库不开启 GitHub Pages，也不做公开部署。请本地打开 `preview/` 查看。
+本仓库不开启 GitHub Pages，也不做公开部署。请本地打开 [preview/index.html](preview/index.html) 查看。
 
 请勿向本仓库提交 token、密钥、`.env`，或任何第三方商业原画/截图。

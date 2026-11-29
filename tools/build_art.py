@@ -1,0 +1,337 @@
+"""Build standalone SVG layers, expression portraits and the offline preview data."""
+
+import json
+from pathlib import Path
+
+from designs import BACK_STRANDS, CAST, FRINGES
+
+ROOT = Path(__file__).resolve().parents[1]
+BOX = "0 0 420 650"
+EXPRESSIONS = {
+    "neutral": "平常", "smile": "微笑", "happy": "开心", "shy": "害羞",
+    "angry": "生气", "surprise": "惊讶", "sad": "悲伤", "blink": "眨眼",
+}
+RIG = {
+    "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
+    "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
+    "ParamEyeLOpen": [0, 1, 1], "ParamEyeROpen": [0, 1, 1],
+    "ParamMouthOpenY": [0, 0, 1], "ParamMouthForm": [-1, 0, 1],
+}
+
+
+def path(d, fill, stroke="none", width=1.5, extra=""):
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round" {extra}/>'
+
+
+def line(d, color, width=1.5, extra=""):
+    return path(d, "none", color, width, extra)
+
+
+def ellipse(x, y, rx, ry, color, extra=""):
+    return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{color}" {extra}/>'
+
+
+def gradient(name, stops, x2="75%", y2="100%"):
+    points = "".join(f'<stop offset="{offset}%" stop-color="{color}" stop-opacity="{opacity}"/>'
+                     for offset, color, opacity in stops)
+    return f'<linearGradient id="{name}" x2="{x2}" y2="{y2}">{points}</linearGradient>'
+
+
+def hue(name):
+    return f"url(#{name})"
+
+
+def wrap(defs, art, title):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{BOX}" width="420" height="650" role="img"><title>{title}</title><defs>{defs}</defs>{art}</svg>\n'
+
+
+def make_character(index, design):
+    cid, name, age, personality, story, outfit, hairstyle, colors, rear, style = design
+    hair, shadow, light, cloth, trim, bottom, iris = colors
+    ink = "#64474d"
+    skinink = "#a96c68"
+    skin = hue("skin")
+    hg, cg, bg, tg = map(hue, ("hair", "cloth", "bottom", "trim"))
+    defs = (
+        gradient("skin", [(0,"#fff0d7",1),(60,"#ffd9c3",1),(100,"#eca994",1)]) +
+        gradient("hair", [(0,light,1),(30,hair,1),(100,shadow,1)]) +
+        gradient("cloth", [(0,"#fff2ce",1),(31,cloth,1),(100,bottom,1)]) +
+        gradient("bottom", [(0,cloth,1),(48,bottom,1),(100,"#3c3545",1)]) +
+        gradient("trim", [(0,"#fffbee",1),(56,trim,1),(100,"#c8a695",1)]) +
+        gradient("iris", [(0,"#342a40",1),(52,iris,1),(100,"#ffdb9d",1)], "0%", "100%") +
+        gradient("shine", [(0,light,0),(44,light,.68),(69,light,.23),(100,light,0)],"100%","45%") +
+        '<radialGradient id="blush"><stop stop-color="#ed8187" stop-opacity=".72"/><stop offset="100%" stop-color="#ed8187" stop-opacity="0"/></radialGradient>' +
+        '<clipPath id="fringe-mask">' + path(FRINGES[index], "#fff") + '</clipPath>'
+    )
+    layers = []
+
+    def add(key, part, art, pivot, group="body", variants=None):
+        layers.append(dict(id=key, part=part, pivot=pivot, group=group,
+                           art=art, variants=variants or {}))
+
+    add("hair_back", "后发", path(rear,hg,shadow,2) +
+        line(BACK_STRANDS[index],light,2,'opacity=".53"'),
+        [210,135],"head")
+    skirt = style in {"shirt","cardigan","overall","vest"}
+    if skirt:
+        lower = path("M126 450Q207 469 289 450L329 621Q210 658 87 621Z",bg,ink,2)
+        for x, end in [(137,105),(156,137),(181,172),(211,212),(240,251),(265,290),(282,314)]:
+            lower += path(f"M{x} 472L{end} 625l12 2Z", "#333043", extra='opacity=".24"')
+            lower += line(f"M{x+2} 477L{end+12} 623",trim,1.6,'opacity=".28"')
+        lower += line("M92 609Q210 648 325 609",trim,2,'opacity=".55"')
+    else:
+        lower = path("M125 450Q210 473 293 450L314 632L220 640L211 552L201 640L106 632Z",bg,ink,2)
+        lower += line("M210 479L211 552M133 491L121 625M286 490L301 625M167 533L157 624M255 534L266 625",trim,1.8,'opacity=".35"')
+        lower += line("M110 623L198 631M224 631L310 623",ink,2)
+        if style == "jacket":
+            lower += path("M113 537L161 544L155 580L110 574ZM114 529L165 536L162 547L112 540Z",bg,ink)
+        if style == "sport":
+            lower += line("M125 490L112 626M294 490L308 626",trim,3)
+    add("bottom","裙装" if skirt else "裤装",lower,[210,472])
+    add("body","躯干与颈部",path("M181 241L178 281Q164 292 121 308L118 455Q205 499 301 459L300 309Q251 289 242 279L239 241Z",skin,skinink,2) +
+        path("M180 248Q212 273 240 249L242 279Q213 283 179 271Z","#de988e"),
+        [210,443])
+    for side, tx in (("right",""),("left",' transform="translate(420 0) scale(-1 1)"')):
+        add(f"arm_{side}","右臂与手" if not tx else "左臂与手",f"<g{tx}>" +
+            path("M117 310Q94 316 88 357L74 489Q67 510 71 531L76 545Q81 553 85 546Q92 555 96 547Q102 554 107 544L113 519Q123 521 124 511L114 487L148 348Z",skin,skinink,2) +
+            line("M81 543L83 524M92 547L94 527M103 543L106 526",skinink,1.2) + "</g>",
+            [126 if not tx else 294,326],side)
+        sleeve_material = tg if style in {"vest","work"} else cg
+        add(f"sleeve_{side}","右袖" if not tx else "左袖",f"<g{tx}>" +
+            path("M131 300Q99 305 89 342Q76 390 72 495Q91 514 120 500L146 385Q158 344 147 313Z",sleeve_material,ink,2) +
+            path("M133 327Q140 384 117 464L110 499L122 491L146 384Q157 352 148 320Z",bottom,extra='opacity=".26"') +
+            line("M89 374Q97 389 111 390M82 437Q97 447 110 443M77 478Q94 487 115 480",ink,1.5,'opacity=".32"') +
+            path("M73 489Q93 504 121 490L119 506Q93 521 72 503Z",tg,ink,1.4) +
+            line("M81 495L80 507M90 499L89 511M99 499L98 512M108 497L107 509",ink,1,'opacity=".32"') +
+            (line("M103 323Q83 405 79 481",trim,3) if style=="sport" else "") + "</g>",
+            [126 if not tx else 294,326],side)
+    shell = "M178 282Q151 294 119 303Q119 349 130 383L116 472Q210 492 304 472L291 383Q302 340 301 303Q265 294 243 282Z"
+    if style in {"vest","work"}:
+        shell = "M171 287L149 293Q153 340 128 369L116 472Q210 493 304 472L292 369Q267 340 271 293L249 287L210 353Z"
+    top = path(shell,cg,ink,2) + path("M126 389Q164 411 139 472L118 470ZM292 378Q277 418 301 471L278 480Z",bottom,extra='opacity=".24"')
+    top += line("M123 455Q205 472 296 455M143 375Q152 381 166 382M253 382Q268 382 282 375",trim,2,'opacity=".48"')
+    detail = ""
+    if style in {"jacket","cardigan","coat","sport","work"}:
+        detail += path("M178 283Q211 294 242 283L251 310L235 478Q211 487 189 478L173 309Z",tg,ink)
+        if style in {"sport","work"}:
+            detail += path(shell,cg,ink,2) + line("M210 321L210 479",trim,3)
+        if style == "coat":
+            detail += path("M175 284L152 310L166 329L155 344L189 404L188 329ZM245 284L266 307L253 329L267 343L234 404L234 328Z",cg,ink)
+        if style in {"cardigan","coat","work"}:
+            for y in (376,401,427,453):
+                detail += ellipse(216,y,3.5,3.5,trim,f'stroke="{ink}"')
+        if style in {"jacket","sport","work","coat"}:
+            detail += line("M141 418L174 398M247 399L278 418",ink,2.8)
+        if style == "cardigan":
+            for x in (148,165,258,275):
+                detail += line(f"M{x} 339q-8 9 0 18t0 18t0 18t0 18t0 18t0 18",trim,1.5,'opacity=".72"')
+    if style in {"shirt","vest"}:
+        detail += line("M207 350V472",trim,2,'opacity=".7"')
+        for y in (370,393,416,439,461):
+            detail += ellipse(213,y,2.4,2.4,trim)
+        if style == "vest":
+            for y in range(370,464,12):
+                detail += line(f"M145 {y}q62 13 130 0",trim,1,'opacity=".23"')
+        else:
+            detail += path("M244 363L279 360L277 396L249 398Z",cg,ink,1.2) + line("M246 367L278 365",trim,1.2)
+    if style == "overall":
+        detail += path("M147 301L163 297L176 369L244 369L257 297L273 301L260 375L283 467Q210 498 137 467L160 375Z",bg,ink,2)
+        detail += path("M180 395H240L233 436Q209 449 187 436Z",bg,trim,1.5)
+        detail += ellipse(168,371,5,5,trim) + ellipse(252,371,5,5,trim)
+    if style == "jacket":
+        detail += path("M138 336Q146 326 158 332Q155 343 143 345Z",tg,ink,1)
+        detail += line("M139 345l15 -10",ink,1.1)
+    elif style == "sport":
+        detail += line("M263 330l9 -5l7 7m-16 4l9 -5l7 7",trim,1.8)
+    elif style == "coat":
+        detail += line("M134 307l22 -8m109 0l22 8",trim,2.2)
+    elif style == "work":
+        detail += path("M245 358L277 356L275 388L249 391Z",cg,ink,1.25)
+        detail += line("M249 362l25 -2m-23 23l21 -2",trim,1.25,'opacity=".55"')
+    add("top","上衣与车线",top+detail,[210,451])
+    collars = {
+        "jacket": "M175 281Q209 307 244 281L255 300Q211 334 164 300Z",
+        "shirt": "M177 280L211 300L243 280L262 303L233 332L211 309L186 332L159 304Z",
+        "cardigan": "M178 273Q210 285 242 273L249 298Q210 321 171 298Z",
+        "sport": "M176 271Q210 281 244 271L254 303L210 323L166 303Z",
+        "overall": "M175 281Q209 306 244 281L263 300Q251 328 210 336Q167 326 158 302Z",
+        "coat": "M177 270Q207 282 243 270L245 307Q210 322 174 307Z",
+        "vest": "M176 281L210 299L244 281L259 299L231 327L210 308L189 327L161 299Z",
+        "work": "M173 281L210 301L247 281L260 299L237 332L210 312L184 332L159 300Z",
+    }
+    collar = path(collars[style],cg if style=="sport" else tg,ink,1.7)
+    if style == "overall":
+        collar += line("M181 314Q178 336 183 351M239 314Q240 333 235 351","#fff2de",3)
+    elif style in {"jacket","cardigan","coat"}:
+        collar += line("M182 292Q209 306 238 291",ink,1.2,'opacity=".45"')
+    elif style == "sport":
+        collar += line("M210 280V323",trim,3)
+    elif style == "vest":
+        collar += path("M204 311L216 311L222 335L210 344L199 335Z",bg,ink)
+    add("collar","衣领与领饰",collar,[210,290])
+
+    cheek = [0,-3,3,-2,4,-2,0,1][index]
+    face = (path("M116 172C96 162 94 185 101 203Q107 221 124 218M304 172C324 162 326 185 319 203Q313 221 296 218",skin,skinink,1.7) +
+            line("M104 181Q113 178 119 196M316 181Q307 178 301 196",skinink,1.3) +
+            path(f"M115 151Q117 97 210 95Q304 96 306 150L303 191C302 231 {244+cheek} 268 215 274Q206 277 197 273C{157-cheek} 263 118 232 116 195Z",skin,skinink,1.9) +
+            path("M117 155Q139 130 165 126Q195 148 221 121Q255 131 304 168L305 151Q297 99 210 95Q122 98 117 151Z","#ce8a83",extra='opacity=".3"') +
+            line("M209 208q-4 6 1 8",skinink,1.45) +
+            line("M213 214l3 -1","#fff6e4",1.5) +
+            line("M207 258q7 2 14 -1","#eab1a3",2.5))
+    if index == 0:
+        for x, y in ((146,208),(151,209),(155,207),(265,207),(269,210),(274,208)):
+            face += ellipse(x,y,1.0,.75,"#b47463", 'opacity=".72"')
+    if index == 7:
+        face += ellipse(273,209,1.7,1.6,"#8d555b")
+    add("face","脸与耳",face,[210,258],"head")
+    blush = ellipse(149,211,26,12,hue("blush")) + ellipse(271,211,26,12,hue("blush"))
+    stronger = blush + ellipse(210,216,76,13,hue("blush"),'opacity=".67"')
+    stronger += line("M143 209l-3 5m9 -5l-3 5m9 -4l-3 5m115 -6l-3 5m9 -5l-3 5m9 -4l-3 5","#da737e",1.1)
+    add("blush","面颊红晕",f'<g opacity=".48">{blush}</g>',[210,212],"head",
+        {"shy":stronger,"happy":blush,"angry":blush})
+
+    for side, mirrored in (("right", False),("left", True)):
+        tx = ' transform="translate(420 0) scale(-1 1)"' if mirrored else ""
+        group = f"eye_{side}"
+        origin = [255 if mirrored else 165, 188]
+        label = "左" if mirrored else "右"
+        dy = [0,2,-1,0,-2,2,1,1][index]
+        rise = [171,176,169,174,168,174,176,172][index]
+        shape = f"M137 {184+dy}Q161 {rise-12} 190 {184+dy}Q186 204 164 204Q143 203 137 {184+dy}Z"
+        clip = f"aperture-{side}"
+        defs += f'<clipPath id="{clip}">' + path(shape,"#fff",extra=tx) + "</clipPath>"
+        add(f"sclera_{side}",label+"眼白",f"<g{tx}>"+path(shape,"#fff6ed") +
+            path(f"M137 {184+dy}Q161 {rise-12} 190 {184+dy}L188 191Q161 178 138 191Z","#c69da5",extra='opacity=".45"')+"</g>",origin,group)
+        pupil = (ellipse(165,187,14,18,hue("iris"),'stroke="#59434e" stroke-width="1.2"') +
+                ellipse(165,185,6,10,"#38283b") + line("M156 194Q163 203 172 196","#ffe5a6",2,'opacity=".8"') +
+                line("M155 190l1 4m17 -5l-1 5","#fff2cf",1.2,'opacity=".72"'))
+        add(f"iris_{side}",label+"虹膜与瞳孔",f'<g clip-path="url(#{clip})"><g{tx}>{pupil}</g></g>',origin,group)
+        shine = ellipse(160,181,4.4,3.2,"#fff9ea") + ellipse(172,193,2.2,1.8,"#fff9ea") + ellipse(157,186,1.25,1.25,"#fce4bb")
+        add(f"glint_{side}",label+"眼高光",f'<g clip-path="url(#{clip})"><g{tx}>{shine}</g></g>',origin,group)
+        upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
+                 line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
+        closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
+        joyful = line("M137 191Q162 170 190 189","#513344",3.5)+line("M141 188l-6 -1","#513344",1.6)
+        add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,
+            {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>"})
+        add(f"lid_lower_{side}",label+"下眼睑",f"<g{tx}>"+line("M140 193Q151 208 173 203Q183 201 187 194","#b86e74",1.35)+"</g>",origin,group)
+        brows = {
+            "neutral":"M140 168Q158 158 182 166", "smile":"M140 166Q159 155 181 163",
+            "happy":"M140 167Q160 153 182 163", "shy":"M141 169Q164 165 184 159",
+            "angry":"M139 159Q162 161 185 173", "surprise":"M139 161Q160 148 185 158",
+            "sad":"M139 171Q160 168 184 157", "blink":"M140 167Q158 158 182 166",
+        }
+        shade = shadow if index!=5 else "#81788d"
+        brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
+        add(f"brow_{side}",label+"眉",brow_art["neutral"],[165 if not mirrored else 255,164],"head",brow_art)
+
+    def open_mouth(d, inside):
+        return path(d,"#8e495f","#a45b68",1.4) + path(inside,"#eea29d")
+
+    smile = line("M194 229Q208 243 227 227","#ac5964",2.2)
+    ajar = open_mouth("M201 230Q210 226 220 230Q219 238 211 238Q203 238 201 230Z","M205 235Q211 231 217 235Q212 239 205 235Z")
+    wide = open_mouth("M197 230Q210 224 223 230Q222 249 210 249Q198 247 197 230Z","M201 242Q212 235 220 242Q214 252 201 242Z")
+    happy = open_mouth("M193 227Q208 233 228 225Q225 244 211 245Q199 244 193 227Z","M200 240Q213 234 222 239Q213 250 200 240Z")
+    add("mouth","口型",line("M199 231Q210 234 221 230","#a76068",2.05),[210,232],"head",
+        {"smile":smile, "happy":happy, "shy":line("M200 232q11 7 20 0","#b16c77",1.8),
+         "angry":line("M198 236Q209 226 221 233","#9d4d63",2.1), "surprise":wide,
+         "sad":line("M199 236Q209 228 221 234","#aa6474",1.9),"ajar":ajar,"open":wide})
+    sides = [
+        ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
+        ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),
+        ("M121 138Q91 169 109 216Q127 261 105 292Q144 270 142 228Q133 188 151 148Z","M290 132Q333 159 309 219Q300 252 321 274Q329 297 309 314Q322 334 302 350Q305 371 283 378Q273 389 267 405Q250 386 263 367Q250 354 269 338Q253 321 276 306Q265 283 283 269Q276 246 283 217Q289 165 267 146Z"),
+        ("M121 119Q98 146 108 174L118 171L116 199L128 182L132 159L146 138Z","M291 120Q326 141 313 181L318 178L304 202L296 182L290 162L274 141Z"),
+        ("M120 128Q99 160 110 189Q118 209 100 229Q127 230 135 210Q138 193 129 175L143 145Z","M293 126Q325 149 310 185Q301 203 321 227Q290 229 283 204Q279 189 291 171L274 145Z"),
+        ("M120 126Q94 152 104 229Q114 304 99 375Q129 360 135 326Q143 279 130 217Q125 178 144 148Z","M293 123Q326 150 312 239Q299 315 320 371Q281 362 276 309Q271 267 286 217Q295 175 269 148Z"),
+        ("M118 131Q95 157 113 200Q132 236 109 267Q145 254 144 222Q138 179 150 148Z","M292 132Q323 153 310 197Q295 226 320 257Q281 254 280 222Q281 184 269 150Z"),
+        ("M126 123Q92 147 106 184Q124 207 100 232Q83 257 107 274Q126 288 116 308Q149 296 136 273Q119 254 138 234Q153 211 137 184Q125 163 153 143Z","M287 130Q323 144 316 176Q307 205 324 225Q337 247 310 264Q294 278 307 300Q276 292 280 269Q284 257 296 245Q307 232 291 214Q273 194 287 169L269 150Z"),
+    ]
+    for side, d, x in zip(("right","left"),sides[index],(124,296)):
+        accents = ("M120 149Q108 171 118 194","M291 149Q310 168 299 195")
+        art = path(d,hg,shadow,1.8) + line(accents[side=="left"], light,2,'opacity=".62"')
+        if index==2 and side=="left":
+            art += line("M283 277Q297 292 317 286M277 306Q291 323 308 313M270 338Q285 353 301 349M264 367Q277 378 289 372",shadow,2.2)
+            art += path("M265 369Q254 361 252 370Q254 381 270 377Q285 389 289 378Q287 371 265 369Z",tg,ink)
+        add(f"hair_{side}","右侧发" if side=="right" else "左侧发",art,[x,142],"head")
+    fringe = path(FRINGES[index],hg,shadow,2)
+    fringe += '<g clip-path="url(#fringe-mask)">' + path("M89 133Q144 123 175 103Q240 67 331 115L328 132Q263 96 206 118Q151 149 87 149Z",hue("shine"))
+    # Tapered strands follow each side of the crown and stay inside the cut.
+    for n in range(5):
+        x = 137 + n*13
+        fringe += line(f"M{214+n*3} {65+n*5}Q{x-11} {79+n*9} {x} {151+n*2}",shadow,1.05,'opacity=".38"')
+        q = 247+n*13
+        fringe += line(f"M{215+n*8} {69+n*2}Q{q-6} {86+n*3} {q} {153+n*3}",light,1.3,'opacity=".45"')
+    fringe += "</g>"
+    add("hair_front","前发",fringe,[210,100],"head")
+    accessory = [
+        path("M123 128Q125 111 147 111Q143 127 123 128Z",tg,shadow)+line("M124 128l17 -13",shadow,1),
+        line("M282 133l20 12m-22 -5l19 12","#f2eee9",3),
+        ellipse(293,127,5,5,trim)+ellipse(302,122,4,4,trim)+ellipse(302,131,4,4,trim),
+        line("M112 128Q140 75 213 77Q279 77 305 126",trim,3),
+        ellipse(108,176,7,7,trim,f'stroke="{shadow}"')+ellipse(311,176,7,7,trim,f'stroke="{shadow}"'),
+        path("M275 126l24 9l-3 7l-24 -9Z","#446e78","#e8e5dc"),
+        path("M287 105l16 13l-4 5l-4 -2l-2 5l-4 -3l1 -5l-7 -7Z",tg,shadow),
+        path("M129 129l20 -11l6 10l-21 11Z",tg,shadow)+line("M134 130l14 -8",cloth,1),
+    ][index]
+    add("accessory","发饰",accessory,[210,130],"head")
+    return export(cid,name,age,personality,story,outfit,hairstyle,colors,defs,layers)
+
+
+def hidden(key, expression):
+    return expression in {"blink", "happy"} and key.startswith(("sclera_", "iris_", "glint_", "lid_lower_"))
+
+
+def export(cid, name, age, personality, story, outfit, hairstyle, colors, defs, layers):
+    directory = ROOT / "characters" / cid
+    for sub in ("parts", "expressions"):
+        (directory / sub).mkdir(parents=True, exist_ok=True)
+    layout = []
+    for layer in layers:
+        key = layer["id"]
+        source = f"parts/{key}.svg"
+        (directory / source).write_text(wrap(defs,layer["art"],layer["part"]),encoding="utf-8")
+        metadata = {field:layer[field] for field in ("id","part","pivot","group")}
+        metadata["file"] = source
+        metadata["variants"] = {}
+        for variant, art in layer["variants"].items():
+            if art != layer["art"]:
+                source = f"parts/{key}.{variant}.svg"
+                (directory / source).write_text(wrap(defs,art,layer["part"]),encoding="utf-8")
+                metadata["variants"][variant] = source
+        metadata["hiddenIn"] = [expression for expression in EXPRESSIONS if hidden(key,expression)]
+        layout.append(metadata)
+    for expression, label in EXPRESSIONS.items():
+        art = "".join(layer["variants"].get(expression,layer["art"]) for layer in layers if not hidden(layer["id"],expression))
+        (directory / "expressions" / f"{expression}.svg").write_text(wrap(defs,art,f"{name} · {label}"),encoding="utf-8")
+    stage = {"canvas":[420,650],"origin":"top-left","order":"back-to-front",
+             "view":"人物正视图，部件左右按人物自身方向",
+             "raster":{"canvas":[840,1300],"pivotScale":2,"directory":"png","extension":".png"},
+             "groupPivots":{"head":[210,258],"body":[210,451],"right":[126,326],"left":[294,326],
+                            "eye_right":[165,188],"eye_left":[255,188]},
+             "parameters":RIG,"expressions":EXPRESSIONS,"layers":layout}
+    (directory/"layers.json").write_text(json.dumps(stage,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    palette = "\n".join(f"| {label} | `{color}` |" for label,color in zip(
+        ("发色","发影","发丝高光","上装","领饰与滚边","下装","虹膜"), colors))
+    school = "高中" if age<=18 else "大学"
+    (directory/"character.md").write_text(f"""# {name}
+
+- 年龄与身份：{age} 岁，{school}生
+- 性格：{personality}。
+- 背景：{story}
+- 日常服装：{outfit}。
+- 发型：{hairstyle}。
+
+| 用途 | HEX |
+| --- | --- |
+{palette}
+
+默认半身站姿和八张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
+""",encoding="utf-8")
+    return dict(id=cid,name=name,age=age,personality=personality,story=story,
+                outfit=outfit,hairstyle=hairstyle,colors=colors,defs=defs,layers=layers)
+
+
+if __name__ == "__main__":
+    cast = [make_character(index, design) for index,design in enumerate(CAST)]
+    bundle = {"expressions":EXPRESSIONS,"cast":cast}
+    (ROOT/"preview"/"art.js").write_text("window.portraitArt = "+json.dumps(bundle,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")

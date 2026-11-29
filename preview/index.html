@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>晴窗 · 角色立绘预览</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="art.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>晴窗</h1>
+      <p>角色立绘预览</p>
+    </header>
+    <nav id="cast" aria-label="选择角色"></nav>
+    <div class="layout">
+      <figure id="stage">
+        <svg id="portrait" viewBox="0 0 420 650" role="img" aria-labelledby="portrait-name">
+          <title id="portrait-name"></title>
+          <defs></defs>
+          <g id="drawing"></g>
+        </svg>
+      </figure>
+      <section class="controls" aria-labelledby="name">
+        <div class="profile">
+          <p id="age"></p>
+          <h2 id="name"></h2>
+          <p id="story"></p>
+          <div id="palette" aria-label="角色配色"></div>
+        </div>
+        <div class="panel">
+          <h3>表情</h3>
+          <div id="expressions" class="buttons"></div>
+          <h3>动画</h3>
+          <div class="buttons">
+            <button id="motion" type="button" aria-pressed="false">呼吸与眨眼</button>
+            <button id="talk" type="button" aria-pressed="false">口型循环</button>
+          </div>
+          <label for="layer">查看部件</label>
+          <select id="layer"></select>
+          <a id="download">打开当前表情 SVG</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
