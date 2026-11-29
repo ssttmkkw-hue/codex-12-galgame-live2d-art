@@ -8,7 +8,10 @@ const motionButton = document.querySelector("#motion");
 const talkButton = document.querySelector("#talk");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ns = "http://www.w3.org/2000/svg";
-const expressionTilts = { shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5 };
+const expressionTilts = {
+  shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
+  sleepy: 3, awkward: -3,
+};
 let current;
 let parts = [];
 let expression = "neutral";
@@ -21,6 +24,7 @@ let pointer = null;
 let gazeX = 0;
 let gazeY = 0;
 let tilt = 0;
+let delayedHeadAngle = 0;
 
 function buttons(container, entries, change) {
   return entries.map(([value, title]) => {
@@ -68,6 +72,7 @@ function choose(id) {
   });
   drawing.replaceChildren(...parts.map(part => part.node));
   tilt = 0;
+  delayedHeadAngle = 0;
   setExpression("neutral");
 }
 
@@ -99,10 +104,16 @@ function draw(now) {
   const nod = Math.sin(Math.PI * settle) ** 2;
   const targetX = pointer ? pointer.x : 1.6 * Math.sin(seconds * .8);
   const targetY = pointer ? pointer.y : .7 * Math.sin(seconds * .58);
-  const follow = 1 - Math.exp(-Math.max(0, now - lastDraw) / 95);
+  const elapsed = Math.max(0, now - lastDraw);
+  const follow = 1 - Math.exp(-elapsed / 95);
   gazeX = motion && !inspect ? gazeX + (targetX - gazeX) * follow : 0;
   gazeY = motion && !inspect ? gazeY + (targetY - gazeY) * follow : 0;
   tilt = motion && !inspect ? tilt + ((expressionTilts[expression] ?? 0) - tilt) * follow : 0;
+  const headAngle = tilt + sway * 1.7;
+  const animate = motion && !inspect;
+  delayedHeadAngle = animate
+    ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
+    : headAngle;
   lastDraw = now;
 
   for (const part of parts) {
@@ -134,19 +145,21 @@ function draw(now) {
       }
     }
     const transforms = [];
-    if (motion && !inspect && id !== "bottom") {
+    if (animate && id !== "bottom") {
       if (head) {
         transforms.push(`translate(0 ${rise})`);
-        transforms.push(`rotate(${tilt + sway * 1.7} ${headX} ${headY})`);
+        transforms.push(`rotate(${headAngle} ${headX} ${headY})`);
         transforms.push(`translate(0 ${headY}) scale(1 ${1 - nod * .024}) translate(0 ${-headY})`);
       } else {
         transforms.push(`translate(0 ${waistY}) scale(1 ${1 + stretch}) translate(0 ${-waistY})`);
       }
-      if (["hair_back", "hair_left", "hair_right"].includes(id)) {
+      const hairSway = current.hairSway[id];
+      if (hairSway) {
         const [x, y] = pivot;
-        const direction = id === "hair_left" ? -1 : 1;
-        const lag = Math.sin(seconds * 0.95 - 0.55) * direction;
-        transforms.push(`rotate(${lag * 1.15} ${x} ${y})`);
+        const phase = id === "hair_left" ? .85 : .45;
+        const trailingAngle = delayedHeadAngle - headAngle;
+        const flutter = .38 * Math.sin(seconds * 1.3 - phase);
+        transforms.push(`rotate(${(trailingAngle + flutter) * hairSway} ${x} ${y})`);
       }
       if (brow) {
         const dip = staticClosed || browSideClosed ? 0 : blink * 1.25;

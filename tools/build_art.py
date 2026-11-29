@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from designs import BACK_STRANDS, CAST, FRINGES
+from designs import BACK_STRANDS, CAST, FRINGES, HAIR_SWAY
 
 ROOT = Path(__file__).resolve().parents[1]
 BOX = "0 0 420 650"
@@ -16,8 +16,9 @@ EXPRESSIONS = {
     "worried": "担心", "determined": "下定决心",
     "puzzled": "疑惑", "tearful": "忍泪",
     "knowing": "会心一笑", "squint": "眯眼笑",
+    "sleepy": "困倦", "awkward": "尴尬一笑",
 }
-CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint"}
+CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy"}
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
     "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
@@ -89,14 +90,26 @@ def make_character(index, design):
         line(BACK_STRANDS[index],light,2,'opacity=".53"') + "</g>",
         [210,135],"head")
     skirt = style in {"shirt","cardigan","overall","vest"}
+    hem_light = gradient("hem-light", [(0,"#ffdfad",.32),(100,"#ffdfad",0)],"100%","35%")
     if skirt:
-        lower = path("M126 450Q207 469 289 450L329 621Q210 658 87 621Z",bg,ink,2)
+        skirt_shape = "M126 450Q207 469 289 450L329 621Q210 658 87 621Z"
+        lower = f'<defs>{hem_light}<clipPath id="skirt-mask">{path(skirt_shape,"#fff")}</clipPath></defs>'
+        lower += path(skirt_shape,bg,ink,2) + '<g clip-path="url(#skirt-mask)">'
         for x, end in [(137,105),(156,137),(181,172),(211,212),(240,251),(265,290),(282,314)]:
-            lower += path(f"M{x} 472L{end} 625l12 2Z", "#333043", extra='opacity=".24"')
-            lower += line(f"M{x+2} 477L{end+12} 623",trim,1.6,'opacity=".28"')
-        lower += line("M92 609Q210 648 325 609",trim,2,'opacity=".55"')
+            lower += path(f"M{x} 472Q{x-2} 537 {end} 623l12 2Q{x+3} 537 {x} 472Z",
+                          "#333043", extra='opacity=".26"')
+            lower += path(f"M{x-1} 480Q{x-4} 535 {end-2} 621l-7 -2Q{x-8} 538 {x-1} 480Z",
+                          hue("hem-light"))
+        lower += line("M94 603Q209 640 323 603",ink,1.3,'opacity=".46"')
+        lower += line("M92 609Q210 648 325 609",trim,2,'opacity=".55"') + "</g>"
     else:
-        lower = path("M125 450Q210 473 293 450L314 632L220 640L211 552L201 640L106 632Z",bg,ink,2)
+        lower = '<defs>' + hem_light + '</defs>'
+        lower += path("M125 450Q210 473 293 450L314 632L220 640L211 552L201 640L106 632Z",bg,ink,2)
+        lower += path("M149 479Q144 548 129 620L149 622Q158 566 149 479Z",hue("hem-light"))
+        lower += path("M244 485Q245 577 257 629L268 628Q251 568 244 485Z",
+                      hue("hem-light"),extra='opacity=".57"')
+        lower += line("M180 508Q190 523 202 526M219 527Q234 522 241 510M158 606Q179 612 193 609",
+                      ink,1.35,'opacity=".39"')
         lower += line("M210 479L211 552M133 491L121 625M286 490L301 625M167 533L157 624M255 534L266 625",trim,1.8,'opacity=".35"')
         lower += line("M110 623L198 631M224 631L310 623",ink,2)
         if style == "jacket":
@@ -218,7 +231,9 @@ def make_character(index, design):
     stronger = blush + ellipse(210,216,76,13,hue("blush"),'opacity=".67"')
     stronger += line("M143 209l-3 5m9 -5l-3 5m9 -4l-3 5m115 -6l-3 5m9 -5l-3 5m9 -4l-3 5","#da737e",1.1)
     add("blush","面颊红晕",f'<g opacity=".48">{blush}</g>',[210,212],"head",
-        {"shy":stronger,"happy":blush,"squint":blush,"angry":blush,"relieved":f'<g opacity=".72">{blush}</g>'})
+        {"shy":stronger,"happy":blush,"squint":blush,"angry":blush,
+         "awkward":f'<g opacity=".8">{stronger}</g>',
+         "relieved":f'<g opacity=".72">{blush}</g>'})
 
     for side, mirrored in (("right", False),("left", True)):
         tx = ' transform="translate(420 0) scale(-1 1)"' if mirrored else ""
@@ -257,6 +272,7 @@ def make_character(index, design):
                  "determined":masked+f'<g transform="translate(0 -3)">{eye_art}</g></g></g>',
                  "puzzled":masked+f'<g transform="translate(5 -1)">{eye_art}</g></g></g>',
                  "tearful":masked+f'<g transform="translate(0 2)">{eye_art}</g></g></g>',
+                 "awkward":masked+f'<g transform="translate(-5 3)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
@@ -267,8 +283,11 @@ def make_character(index, design):
                       "#c38d91",.85,'opacity=".56"')
         squint = line(f"M137 {190+dy}Q159 {176+dy} 190 {188+dy}","#513344",3.1)
         squint += line(f"M140 {189+dy}l-6 -2m9 0l-3 -3","#654151",1.35)
+        sleepy = line(f"M136 {190+dy}Q159 {205+dy} 190 {190+dy}","#513344",2.9)
+        sleepy += line(f"M140 {193+dy}l-5 1","#654151",1.35)
         lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>",
-                        "relieved":f"<g{tx}>{relaxed}</g>","squint":f"<g{tx}>{squint}</g>"}
+                        "relieved":f"<g{tx}>{relaxed}</g>","squint":f"<g{tx}>{squint}</g>",
+                        "sleepy":f"<g{tx}>{sleepy}</g>"}
         if not mirrored:
             lid_variants["wink"] = lid_variants["happy"]
         add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,lid_variants)
@@ -293,6 +312,8 @@ def make_character(index, design):
             "tearful":"M139 171Q161 174 185 156",
             "knowing":"M141 163Q160 151 182 162" if mirrored else "M140 168Q159 160 182 166",
             "squint":"M141 164Q159 154 182 163",
+            "sleepy":"M143 171Q160 167 182 170",
+            "awkward":"M141 169Q162 170 182 157" if mirrored else "M140 164Q157 151 181 160",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -321,7 +342,12 @@ def make_character(index, design):
          "tearful":line("M198 237Q202 231 207 233Q210 236 214 233Q218 230 222 236","#aa6474",1.9),
          "knowing":line("M196 231Q210 240 225 226","#ac5964",2.15) +
                    line("M221 225Q225 224 227 228","#b5757c",1.2),
-         "squint":line("M193 228Q208 246 228 227","#ac5964",2.35)})
+         "squint":line("M193 228Q208 246 228 227","#ac5964",2.35),
+         "sleepy":open_mouth("M198 235C198 219 223 219 222 235Q221 245 210 246Q200 246 198 235Z",
+                             "M201 239Q211 231 218 239Q211 247 201 239Z"),
+         "awkward":open_mouth("M194 229Q210 237 226 226Q222 241 210 241Q201 241 194 229Z",
+                              "M210 237Q216 237 220 233Q216 240 210 237Z") +
+                   path("M197 231Q210 237 223 228L220 232Q209 238 200 233Z","#fff5e9")})
     sides = [
         ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
         ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),
@@ -370,7 +396,9 @@ def make_character(index, design):
         path("M129 129l20 -11l6 10l-21 11Z",tg,shadow)+line("M134 130l14 -8",cloth,1),
     ][index]
     add("accessory","发饰",accessory,[210,130],"head")
-    return export(cid,name,age,personality,story,outfit,hairstyle,colors,defs,layers)
+    portrait = export(cid,name,age,personality,story,outfit,hairstyle,colors,defs,layers)
+    portrait["hairSway"] = dict(zip(("hair_back", "hair_right", "hair_left"), HAIR_SWAY[index]))
+    return portrait
 
 
 def hidden(key, expression):

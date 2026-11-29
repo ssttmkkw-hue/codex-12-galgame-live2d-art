@@ -57,3 +57,16 @@ BACK_STRANDS = [
     "M303 81Q320 66 341 87Q350 102 328 116M318 82Q344 89 335 101M110 202Q127 257 119 282M307 192Q303 246 312 280",
     "M107 185Q96 212 116 231Q85 253 105 278M304 172Q337 217 306 233Q308 250 324 267Q320 287 298 284",
 ]
+
+# Angular follow-through per layer, tuned for each existing hair silhouette.
+# Entries are rear hair, character-right side lock, character-left side lock.
+HAIR_SWAY = [
+    (2.1, .7, .7),
+    (.65, .45, .45),
+    (1.1, .8, 1.55),
+    (.38, .32, .32),
+    (1.65, .85, .85),
+    (1.15, 1.3, 1.3),
+    (.72, .65, .65),
+    (1.45, 1.25, 1.2),
+]
