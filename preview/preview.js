@@ -11,7 +11,7 @@ const ns = "http://www.w3.org/2000/svg";
 const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
-  skeptical: 3.5, flustered: -2,
+  skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -29,6 +29,7 @@ let gazeX = 0;
 let gazeY = 0;
 let tilt = 0;
 let delayedHeadAngle = 0;
+let headTurn = 0;
 
 function buttons(container, entries, change) {
   return entries.map(([value, title]) => {
@@ -76,6 +77,7 @@ function choose(id) {
   });
   drawing.replaceChildren(...parts.map(part => part.node));
   tilt = 0;
+  headTurn = 0;
   delayedHeadAngle = 0;
   gazeX = 0;
   gazeY = 0;
@@ -120,6 +122,10 @@ function draw(now) {
   gazeY = animate ? gazeY + (targetY - gazeY) * follow : 0;
   const targetTilt = (expressionTilts[expression] ?? 0) + gazeX * .32;
   tilt = animate ? tilt + (targetTilt - tilt) * (1 - Math.exp(-elapsed / 180)) : 0;
+  // Let the eyes lead before the head follows around the neck pivot.
+  const turnFollow = 1 - Math.exp(-elapsed / 220);
+  headTurn = animate ? headTurn + (gazeX - headTurn) * turnFollow : 0;
+  const sideScale = 1 - .022 * Math.abs(headTurn) / 3.4;
   const headAngle = tilt + sway * 1.7;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
@@ -159,7 +165,12 @@ function draw(now) {
       if (head) {
         transforms.push(`translate(0 ${rise})`);
         transforms.push(`rotate(${headAngle} ${headX} ${headY})`);
-        transforms.push(`translate(0 ${headY}) scale(1 ${1 - nod * .024}) translate(0 ${-headY})`);
+        transforms.push(
+          `translate(${headX} ${headY})`,
+          `skewX(${-headTurn * .7})`,
+          `scale(${sideScale} ${1 - nod * .024})`,
+          `translate(${-headX} ${-headY})`,
+        );
       } else {
         transforms.push(`translate(0 ${waistY}) scale(1 ${1 + stretch}) translate(0 ${-waistY})`);
       }

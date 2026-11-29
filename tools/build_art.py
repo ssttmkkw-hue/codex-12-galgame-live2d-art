@@ -19,6 +19,7 @@ EXPRESSIONS = {
     "sleepy": "困倦", "awkward": "尴尬一笑",
     "pout": "赌气", "delighted": "惊喜",
     "skeptical": "半信半疑", "flustered": "慌张",
+    "listening": "专注倾听", "tearful_smile": "含泪微笑",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy"}
 RIG = {
@@ -259,7 +260,10 @@ def make_character(index, design):
                 ellipse(165,187,13.2,17,hue("iris-shadow")) +
                 path("M153 191Q165 197 177 189Q174 201 165 202Q157 201 153 191Z",
                      "#ffcc94",extra='opacity=".23"') +
+                path("M153 184Q154 175 161 172Q156 179 156 187Z",
+                     "#ffe5bc",extra='opacity=".34"') +
                 ellipse(165,185,5.7,9.8,"#38283b") +
+                line("M157 197Q165 205 173 198",iris,1.15,'opacity=".8"') +
                 line("M155 193Q162 203 174 195","#ffe5a6",1.5,'opacity=".82"') +
                 line("M155 189l1 3m3 1l1 3m5 -2v3m5 -4l-1 3m5 -7l-1 3","#fff2cf",.85,'opacity=".62"'))
         light_x = 171 if mirrored else 159
@@ -271,6 +275,7 @@ def make_character(index, design):
         shine = (ellipse(light_x,181,4.2,3,"#fff9ea") +
                  ellipse(330-light_x,194,2,1.35,"#fff1da") +
                  ellipse(light_x-2,186,1,1,"#fce4bb") +
+                 ellipse(165,199,.95,.65,"#fff3d4", 'opacity=".88"') +
                  line("M158 196Q162 199 167 198","#fff0cd",.9,'opacity=".66"'))
         for key, title, art in (("iris","虹膜与瞳孔",pupil),("glint","眼高光",shine)):
             masked = f'<g clip-path="url(#{clip})"><g>'
@@ -287,6 +292,8 @@ def make_character(index, design):
                  "delighted":masked+f'<g transform="translate(0 -1)">{eye_art}</g></g></g>',
                  "skeptical":masked+f'<g transform="translate(-4 0)">{eye_art}</g></g></g>',
                  "flustered":masked+f'<g transform="translate(2 2)">{eye_art}</g></g></g>',
+                 "listening":masked+f'<g transform="translate(3 -2)">{eye_art}</g></g></g>',
+                 "tearful_smile":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
@@ -310,7 +317,9 @@ def make_character(index, design):
                  path("M144 201Q149 206 147 209Q144 212 142 208Q141 206 144 201Z",
                       "#fff3eb","#da9e9f",.65))
         add(f"lid_lower_{side}",label+"下眼睑",f"<g{tx}>{lower_lid}</g>",origin,group,
-            {"tearful":f"<g{tx}>{lower_lid}{tears}</g>"})
+            {"tearful":f"<g{tx}>{lower_lid}{tears}</g>",
+             "tearful_smile":f"<g{tx}>{lower_lid}"+
+             line("M146 198Q153 205 163 204M168 204Q174 203 179 201","#fff8ee",1.6)+"</g>"})
         brows = {
             "neutral":"M140 168Q158 158 182 166", "smile":"M140 166Q159 155 181 163",
             "happy":"M140 167Q160 153 182 163", "shy":"M141 169Q164 165 184 159",
@@ -332,6 +341,8 @@ def make_character(index, design):
             "delighted":"M140 160Q159 143 183 154" if mirrored else "M141 160Q160 147 183 156",
             "skeptical":"M139 162Q159 144 182 157" if mirrored else "M141 166Q157 169 183 168",
             "flustered":"M138 167Q161 163 184 151" if mirrored else "M139 167Q161 161 184 153",
+            "listening":"M141 166Q159 155 182 160" if mirrored else "M140 166Q160 153 183 162",
+            "tearful_smile":"M140 169Q161 170 184 155",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -351,6 +362,9 @@ def make_character(index, design):
          "wink":line("M195 231Q209 241 225 226","#ac5964",2.2),
          "thoughtful":line("M204 234Q211 231 219 233","#a76068",1.8),
          "relieved":line("M198 230Q210 240 223 229","#ac5964",2),
+         "listening":line("M201 231Q211 233 220 230","#a76068",1.85),
+         "tearful_smile":line("M195 229Q201 235 207 236Q217 239 225 227","#ad5b69",2.15) +
+                         line("M207 241q5 1 9 -1","#e7a197",1.05),
          "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
          "worried":open_mouth("M201 235Q206 227 216 229Q221 231 221 236Q210 233 201 235Z",
                               "M205 234Q211 231 217 234Z"),
