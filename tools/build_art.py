@@ -15,8 +15,9 @@ EXPRESSIONS = {
     "relieved": "释然", "focused": "认真",
     "worried": "担心", "determined": "下定决心",
     "puzzled": "疑惑", "tearful": "忍泪",
+    "knowing": "会心一笑", "squint": "眯眼笑",
 }
-CLOSED_EXPRESSIONS = {"blink", "happy", "relieved"}
+CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint"}
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
     "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
@@ -217,7 +218,7 @@ def make_character(index, design):
     stronger = blush + ellipse(210,216,76,13,hue("blush"),'opacity=".67"')
     stronger += line("M143 209l-3 5m9 -5l-3 5m9 -4l-3 5m115 -6l-3 5m9 -5l-3 5m9 -4l-3 5","#da737e",1.1)
     add("blush","面颊红晕",f'<g opacity=".48">{blush}</g>',[210,212],"head",
-        {"shy":stronger,"happy":blush,"angry":blush,"relieved":f'<g opacity=".72">{blush}</g>'})
+        {"shy":stronger,"happy":blush,"squint":blush,"angry":blush,"relieved":f'<g opacity=".72">{blush}</g>'})
 
     for side, mirrored in (("right", False),("left", True)):
         tx = ' transform="translate(420 0) scale(-1 1)"' if mirrored else ""
@@ -232,6 +233,8 @@ def make_character(index, design):
         add(f"sclera_{side}",label+"眼白",f"<g{tx}>"+path(shape,hue("eye-white"))+"</g>",origin,group)
         pupil = (ellipse(165,187,14,18,hue("iris"),'stroke="#59434e" stroke-width="1.2"') +
                 ellipse(165,187,13.2,17,hue("iris-shadow")) +
+                path("M153 191Q165 197 177 189Q174 201 165 202Q157 201 153 191Z",
+                     "#ffcc94",extra='opacity=".23"') +
                 ellipse(165,185,5.7,9.8,"#38283b") +
                 line("M155 193Q162 203 174 195","#ffe5a6",1.5,'opacity=".82"') +
                 line("M155 189l1 3m3 1l1 3m5 -2v3m5 -4l-1 3m5 -7l-1 3","#fff2cf",.85,'opacity=".62"'))
@@ -253,14 +256,19 @@ def make_character(index, design):
                  "worried":masked+f'<g transform="translate(-3 3)">{eye_art}</g></g></g>',
                  "determined":masked+f'<g transform="translate(0 -3)">{eye_art}</g></g></g>',
                  "puzzled":masked+f'<g transform="translate(5 -1)">{eye_art}</g></g></g>',
-                 "tearful":masked+f'<g transform="translate(0 2)">{eye_art}</g></g></g>'})
+                 "tearful":masked+f'<g transform="translate(0 2)">{eye_art}</g></g></g>',
+                 "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
         closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
         joyful = line("M137 191Q162 170 190 189","#513344",3.5)+line("M141 188l-6 -1","#513344",1.6)
         relaxed = line("M137 190Q161 196 190 188","#513344",2.7)+line("M139 191l-5 -2","#513344",1.5)
+        upper += line(f"M144 {175+dy}Q164 {rise-9} 187 {181+dy}",
+                      "#c38d91",.85,'opacity=".56"')
+        squint = line(f"M137 {190+dy}Q159 {176+dy} 190 {188+dy}","#513344",3.1)
+        squint += line(f"M140 {189+dy}l-6 -2m9 0l-3 -3","#654151",1.35)
         lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>",
-                        "relieved":f"<g{tx}>{relaxed}</g>"}
+                        "relieved":f"<g{tx}>{relaxed}</g>","squint":f"<g{tx}>{squint}</g>"}
         if not mirrored:
             lid_variants["wink"] = lid_variants["happy"]
         add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,lid_variants)
@@ -283,6 +291,8 @@ def make_character(index, design):
             "determined":"M139 161Q156 159 172 168Q179 171 186 171",
             "puzzled":"M139 162Q155 146 182 156" if mirrored else "M141 170Q161 160 184 168",
             "tearful":"M139 171Q161 174 185 156",
+            "knowing":"M141 163Q160 151 182 162" if mirrored else "M140 168Q159 160 182 166",
+            "squint":"M141 164Q159 154 182 163",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -308,7 +318,10 @@ def make_character(index, design):
          "determined":line("M197 234Q210 237 223 231","#9d5360",2.1),
          "puzzled":open_mouth("M206 230Q212 226 218 230Q218 236 213 237Q207 237 206 230Z",
                                "M208 234Q212 232 216 234Q214 237 208 234Z"),
-         "tearful":line("M198 237Q202 231 207 233Q210 236 214 233Q218 230 222 236","#aa6474",1.9)})
+         "tearful":line("M198 237Q202 231 207 233Q210 236 214 233Q218 230 222 236","#aa6474",1.9),
+         "knowing":line("M196 231Q210 240 225 226","#ac5964",2.15) +
+                   line("M221 225Q225 224 227 228","#b5757c",1.2),
+         "squint":line("M193 228Q208 246 228 227","#ac5964",2.35)})
     sides = [
         ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
         ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),

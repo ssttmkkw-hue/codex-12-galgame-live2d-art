@@ -8,7 +8,7 @@ const motionButton = document.querySelector("#motion");
 const talkButton = document.querySelector("#talk");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ns = "http://www.w3.org/2000/svg";
-const expressionTilts = { shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5 };
+const expressionTilts = { shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5 };
 let current;
 let parts = [];
 let expression = "neutral";
@@ -109,9 +109,11 @@ function draw(now) {
     const { id, group, node, variants, art, hiddenIn, pivot } = part;
     const eye = group.startsWith("eye_");
     const head = eye || group === "head";
+    const brow = id.startsWith("brow_");
     const upperLid = id.startsWith("lid_upper_");
     const staticClosed = closedExpressions.includes(expression) ||
       (expression === "wink" && group === "eye_right");
+    const browSideClosed = expression === "wink" && id === "brow_right";
     const eyeBlink = eye && !staticClosed ? blink : 0;
     const useClosedLid = eyeBlink > .87;
     const hidden = hiddenIn.includes(expression) || (useClosedLid && !upperLid);
@@ -145,6 +147,10 @@ function draw(now) {
         const direction = id === "hair_left" ? -1 : 1;
         const lag = Math.sin(seconds * 0.95 - 0.55) * direction;
         transforms.push(`rotate(${lag * 1.15} ${x} ${y})`);
+      }
+      if (brow) {
+        const dip = staticClosed || browSideClosed ? 0 : blink * 1.25;
+        transforms.push(`translate(0 ${dip - nod * .95 + gazeY * .2})`);
       }
       if (eyeBlink && !useClosedLid) {
         const y = pivot[1];
