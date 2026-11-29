@@ -23,7 +23,7 @@ EXPRESSIONS = {
     "stifled_laugh": "忍笑", "sigh": "轻叹",
     "realization": "恍然大悟", "wry_smile": "苦笑",
     "hesitant": "欲言又止", "proud": "小得意",
-    "called": "闻声回望",
+    "called": "闻声回望", "soft_laugh": "轻声笑",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -95,7 +95,8 @@ def make_character(index, design):
     add("hair_back", "后发", path(rear,hg,shadow,2) +
         '<g clip-path="url(#rear-mask)">' +
         line(rear,hue("hair-rim"),5) +
-        line(BACK_STRANDS[index],light,2,'opacity=".53"') + "</g>",
+        line(BACK_STRANDS[index],hue("hair-rim"),5.2,'opacity=".56"') +
+        line(BACK_STRANDS[index],light,1.55,'opacity=".61"') + "</g>",
         [210,135],"head")
     skirt = style in {"shirt","cardigan","overall","vest"}
     hem_light = gradient("hem-light", [(0,"#ffdfad",.32),(100,"#ffdfad",0)],"100%","35%")
@@ -261,6 +262,7 @@ def make_character(index, design):
          "awkward":f'<g opacity=".8">{stronger}</g>',
          "flustered":stronger,
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
+         "soft_laugh":f'<g opacity=".96">{stronger}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
          "hesitant":f'<g opacity=".52">{stronger}</g>',
          "proud":f'<g opacity=".72">{blush}</g>',
@@ -320,6 +322,7 @@ def make_character(index, design):
                  "tearful_smile":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
+                 "soft_laugh":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
@@ -381,6 +384,7 @@ def make_character(index, design):
             "realization":"M140 158Q159 143 183 153" if mirrored else "M140 161Q159 149 183 156",
             "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
+            "soft_laugh":"M141 164Q158 151 181 160" if mirrored else "M140 167Q159 153 182 163",
             "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
             "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
         }
@@ -393,6 +397,7 @@ def make_character(index, design):
             "wry_smile": .64 if mirrored else .78,
             "hesitant": .72 if mirrored else .79,
             "proud": .62 if mirrored else .74,
+            "soft_laugh": .43 if mirrored else .56,
             "called": 1.09 if mirrored else .94,
         }
         # Shape the complete eye, including its aperture, without changing the shared pivot.
@@ -435,6 +440,9 @@ def make_character(index, design):
                                "M208 235Q212 233 215 235Q212 237 208 235Z"),
          "proud":line("M195 231Q204 231 209 234Q216 236 226 225","#a65865",2.25) +
                  line("M209 239q5 1 9 -2","#e7a197",1.1),
+         "soft_laugh":open_mouth("M193 226Q210 233 227 224Q225 241 211 242Q200 242 193 226Z",
+                                 "M201 237Q212 233 222 236Q214 244 201 237Z") +
+                      path("M197 228Q211 233 224 226L222 230Q211 235 199 231Z","#fff6e9"),
          "called":open_mouth("M203 231Q209 232 219 228Q219 237 212 238Q205 237 203 231Z",
                              "M208 235Q213 233 216 234Q214 238 208 235Z"),
          "wry_smile":line("M196 232Q202 229 210 233Q219 236 225 228","#a65865",2.1) +

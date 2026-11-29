@@ -126,7 +126,8 @@
     "wry_smile": "苦笑",
     "hesitant": "欲言又止",
     "proud": "小得意",
-    "called": "闻声回望"
+    "called": "闻声回望",
+    "soft_laugh": "轻声笑"
   },
   "layers": [
     {
@@ -266,6 +267,7 @@
         "awkward": "parts/blush.awkward.svg",
         "flustered": "parts/blush.flustered.svg",
         "stifled_laugh": "parts/blush.stifled_laugh.svg",
+        "soft_laugh": "parts/blush.soft_laugh.svg",
         "sigh": "parts/blush.sigh.svg",
         "hesitant": "parts/blush.hesitant.svg",
         "proud": "parts/blush.proud.svg",
@@ -290,6 +292,7 @@
         "wry_smile": "parts/sclera_right.wry_smile.svg",
         "hesitant": "parts/sclera_right.hesitant.svg",
         "proud": "parts/sclera_right.proud.svg",
+        "soft_laugh": "parts/sclera_right.soft_laugh.svg",
         "called": "parts/sclera_right.called.svg"
       },
       "hiddenIn": [
@@ -328,6 +331,7 @@
         "tearful_smile": "parts/iris_right.tearful_smile.svg",
         "hesitant": "parts/iris_right.hesitant.svg",
         "proud": "parts/iris_right.proud.svg",
+        "soft_laugh": "parts/iris_right.soft_laugh.svg",
         "called": "parts/iris_right.called.svg",
         "knowing": "parts/iris_right.knowing.svg",
         "realization": "parts/iris_right.realization.svg",
@@ -369,6 +373,7 @@
         "tearful_smile": "parts/glint_right.tearful_smile.svg",
         "hesitant": "parts/glint_right.hesitant.svg",
         "proud": "parts/glint_right.proud.svg",
+        "soft_laugh": "parts/glint_right.soft_laugh.svg",
         "called": "parts/glint_right.called.svg",
         "knowing": "parts/glint_right.knowing.svg",
         "realization": "parts/glint_right.realization.svg",
@@ -407,6 +412,7 @@
         "wry_smile": "parts/lid_upper_right.wry_smile.svg",
         "hesitant": "parts/lid_upper_right.hesitant.svg",
         "proud": "parts/lid_upper_right.proud.svg",
+        "soft_laugh": "parts/lid_upper_right.soft_laugh.svg",
         "called": "parts/lid_upper_right.called.svg"
       },
       "hiddenIn": []
@@ -427,6 +433,7 @@
         "wry_smile": "parts/lid_lower_right.wry_smile.svg",
         "hesitant": "parts/lid_lower_right.hesitant.svg",
         "proud": "parts/lid_lower_right.proud.svg",
+        "soft_laugh": "parts/lid_lower_right.soft_laugh.svg",
         "called": "parts/lid_lower_right.called.svg"
       },
       "hiddenIn": [
@@ -480,6 +487,7 @@
         "realization": "parts/brow_right.realization.svg",
         "hesitant": "parts/brow_right.hesitant.svg",
         "proud": "parts/brow_right.proud.svg",
+        "soft_laugh": "parts/brow_right.soft_laugh.svg",
         "called": "parts/brow_right.called.svg",
         "wry_smile": "parts/brow_right.wry_smile.svg"
       },
@@ -499,6 +507,7 @@
         "wry_smile": "parts/sclera_left.wry_smile.svg",
         "hesitant": "parts/sclera_left.hesitant.svg",
         "proud": "parts/sclera_left.proud.svg",
+        "soft_laugh": "parts/sclera_left.soft_laugh.svg",
         "called": "parts/sclera_left.called.svg"
       },
       "hiddenIn": [
@@ -536,6 +545,7 @@
         "tearful_smile": "parts/iris_left.tearful_smile.svg",
         "hesitant": "parts/iris_left.hesitant.svg",
         "proud": "parts/iris_left.proud.svg",
+        "soft_laugh": "parts/iris_left.soft_laugh.svg",
         "called": "parts/iris_left.called.svg",
         "knowing": "parts/iris_left.knowing.svg",
         "realization": "parts/iris_left.realization.svg",
@@ -576,6 +586,7 @@
         "tearful_smile": "parts/glint_left.tearful_smile.svg",
         "hesitant": "parts/glint_left.hesitant.svg",
         "proud": "parts/glint_left.proud.svg",
+        "soft_laugh": "parts/glint_left.soft_laugh.svg",
         "called": "parts/glint_left.called.svg",
         "knowing": "parts/glint_left.knowing.svg",
         "realization": "parts/glint_left.realization.svg",
@@ -612,6 +623,7 @@
         "wry_smile": "parts/lid_upper_left.wry_smile.svg",
         "hesitant": "parts/lid_upper_left.hesitant.svg",
         "proud": "parts/lid_upper_left.proud.svg",
+        "soft_laugh": "parts/lid_upper_left.soft_laugh.svg",
         "called": "parts/lid_upper_left.called.svg"
       },
       "hiddenIn": []
@@ -632,6 +644,7 @@
         "wry_smile": "parts/lid_lower_left.wry_smile.svg",
         "hesitant": "parts/lid_lower_left.hesitant.svg",
         "proud": "parts/lid_lower_left.proud.svg",
+        "soft_laugh": "parts/lid_lower_left.soft_laugh.svg",
         "called": "parts/lid_lower_left.called.svg"
       },
       "hiddenIn": [
@@ -684,6 +697,7 @@
         "realization": "parts/brow_left.realization.svg",
         "hesitant": "parts/brow_left.hesitant.svg",
         "proud": "parts/brow_left.proud.svg",
+        "soft_laugh": "parts/brow_left.soft_laugh.svg",
         "called": "parts/brow_left.called.svg",
         "wry_smile": "parts/brow_left.wry_smile.svg"
       },
@@ -717,6 +731,7 @@
         "realization": "parts/mouth.realization.svg",
         "hesitant": "parts/mouth.hesitant.svg",
         "proud": "parts/mouth.proud.svg",
+        "soft_laugh": "parts/mouth.soft_laugh.svg",
         "called": "parts/mouth.called.svg",
         "wry_smile": "parts/mouth.wry_smile.svg",
         "focused": "parts/mouth.focused.svg",

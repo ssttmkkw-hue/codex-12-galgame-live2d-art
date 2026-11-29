@@ -13,7 +13,7 @@ const expressionTilts = {
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
   stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5, hesitant: 1.4, proud: -2.8,
-  called: 1.5,
+  called: 1.5, soft_laugh: -1.4,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -124,6 +124,9 @@ function draw(now) {
   const callTurn = turnToCall
     ? 2.6 * (smoothStep((reactionTime - 120) / 280) - smoothStep((reactionTime - 490) / 490))
     : 0;
+  const laughing = animate && expression === "soft_laugh";
+  const laughBeat = laughing ? Math.max(0, Math.min(2, reactionTime / 210)) : 0;
+  const chuckle = Math.sin(Math.PI * laughBeat) ** 2 * (1 - .28 * laughBeat);
   const settle = Math.min(1, reactionTime / 560);
   const hesitation = expression === "hesitant"
     ? Math.sin(Math.PI * Math.min(1, reactionTime / 980)) ** 2 : 0;
@@ -131,11 +134,11 @@ function draw(now) {
     ? Math.sin(Math.PI * Math.min(1, reactionTime / 840) ** .72) ** 2 : 0;
   const realization = expression === "realization";
   const nod = expression === "hesitant" ? hesitation * 1.15 :
-    realization || expression === "proud" || expression === "called" ? 0 : Math.sin(Math.PI * settle) ** 2;
+    realization || expression === "proud" || expression === "called" || laughing ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
-  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : proudLift * .72;
+  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : proudLift * .72 + chuckle;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
   const stretch = .015 * breathing - .012 * exhale + .009 * lift;
@@ -154,7 +157,7 @@ function draw(now) {
   const turnFollow = 1 - Math.exp(-elapsed / 220);
   headTurn = animate ? headTurn + (gazeX + callTurn - headTurn) * turnFollow : 0;
   const sideScale = 1 - .022 * Math.abs(headTurn) / 3.4;
-  const headAngle = tilt + sway * 1.7 + callTurn * .65;
+  const headAngle = tilt + sway * 1.7 + callTurn * .65 - chuckle * 1.25;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
     : headAngle;
