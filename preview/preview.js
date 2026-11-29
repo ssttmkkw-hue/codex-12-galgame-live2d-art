@@ -11,6 +11,7 @@ const ns = "http://www.w3.org/2000/svg";
 const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
+  skeptical: 3.5, flustered: -2,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -115,9 +116,10 @@ function draw(now) {
   const targetY = pointer ? pointer.y : .7 * Math.sin(seconds * .58);
   const elapsed = Math.max(0, now - lastDraw);
   const follow = 1 - Math.exp(-elapsed / 95);
-  gazeX = motion && !inspect ? gazeX + (targetX - gazeX) * follow : 0;
-  gazeY = motion && !inspect ? gazeY + (targetY - gazeY) * follow : 0;
-  tilt = motion && !inspect ? tilt + ((expressionTilts[expression] ?? 0) - tilt) * follow : 0;
+  gazeX = animate ? gazeX + (targetX - gazeX) * follow : 0;
+  gazeY = animate ? gazeY + (targetY - gazeY) * follow : 0;
+  const targetTilt = (expressionTilts[expression] ?? 0) + gazeX * .32;
+  tilt = animate ? tilt + (targetTilt - tilt) * (1 - Math.exp(-elapsed / 180)) : 0;
   const headAngle = tilt + sway * 1.7;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
@@ -193,17 +195,22 @@ function updateAnimation() {
   motionButton.setAttribute("aria-pressed", motion);
   talkButton.setAttribute("aria-pressed", talk);
   if (frameId !== null) cancelAnimationFrame(frameId);
-  start = performance.now();
-  refresh(start);
+  refresh(performance.now());
 }
 
-motionButton.addEventListener("click", () => { motion = !motion; updateAnimation(); });
+function setMotion(enabled) {
+  motion = enabled;
+  start = performance.now();
+  updateAnimation();
+}
+
+motionButton.addEventListener("click", () => setMotion(!motion));
 talkButton.addEventListener("click", () => {
   talk = !talk;
   if (talk) speechStart = performance.now();
   updateAnimation();
 });
-reducedMotion.addEventListener("change", event => { motion = !event.matches; updateAnimation(); });
+reducedMotion.addEventListener("change", event => setMotion(!event.matches));
 layerSelect.addEventListener("change", () => draw(performance.now()));
 svg.addEventListener("pointermove", event => {
   if (event.pointerType !== "mouse") return;

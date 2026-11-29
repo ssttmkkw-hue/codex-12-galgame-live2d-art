@@ -18,12 +18,14 @@ EXPRESSIONS = {
     "knowing": "会心一笑", "squint": "眯眼笑",
     "sleepy": "困倦", "awkward": "尴尬一笑",
     "pout": "赌气", "delighted": "惊喜",
+    "skeptical": "半信半疑", "flustered": "慌张",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy"}
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
     "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
     "ParamEyeLOpen": [0, 1, 1], "ParamEyeROpen": [0, 1, 1],
+    "ParamEyeBallX": [-1, 0, 1], "ParamEyeBallY": [-1, 0, 1],
     "ParamMouthOpenY": [0, 0, 1], "ParamMouthForm": [-1, 0, 1],
 }
 
@@ -238,6 +240,7 @@ def make_character(index, design):
     add("blush","面颊红晕",f'<g opacity=".48">{blush}</g>',[210,212],"head",
         {"shy":stronger,"happy":blush,"squint":blush,"angry":blush,
          "awkward":f'<g opacity=".8">{stronger}</g>',
+         "flustered":stronger,
          "pout":f'<g opacity=".72">{stronger}</g>',"delighted":f'<g opacity=".86">{blush}</g>',
          "relieved":f'<g opacity=".72">{blush}</g>'})
 
@@ -282,6 +285,8 @@ def make_character(index, design):
                  "awkward":masked+f'<g transform="translate(-5 3)">{eye_art}</g></g></g>',
                  "pout":masked+f'<g transform="translate(5 1)">{eye_art}</g></g></g>',
                  "delighted":masked+f'<g transform="translate(0 -1)">{eye_art}</g></g></g>',
+                 "skeptical":masked+f'<g transform="translate(-4 0)">{eye_art}</g></g></g>',
+                 "flustered":masked+f'<g transform="translate(2 2)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
@@ -325,6 +330,8 @@ def make_character(index, design):
             "awkward":"M141 169Q162 170 182 157" if mirrored else "M140 164Q157 151 181 160",
             "pout":"M141 161Q161 161 183 172" if mirrored else "M141 164Q161 162 183 169",
             "delighted":"M140 160Q159 143 183 154" if mirrored else "M141 160Q160 147 183 156",
+            "skeptical":"M139 162Q159 144 182 157" if mirrored else "M141 166Q157 169 183 168",
+            "flustered":"M138 167Q161 163 184 151" if mirrored else "M139 167Q161 161 184 153",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -358,6 +365,9 @@ def make_character(index, design):
                              "M201 239Q211 231 218 239Q211 247 201 239Z"),
          "pout":line("M200 234Q206 229 212 233Q217 235 222 231","#a75a69",2.05) +
                 line("M208 239q5 1 9 -1","#e4a396",1.2),
+         "skeptical":line("M199 230Q209 232 217 230Q220 230 222 233","#9d5360",2.1),
+         "flustered":open_mouth("M199 234Q205 225 211 231Q217 227 222 233Q221 241 211 239Q203 241 199 234Z",
+                                 "M204 236Q211 233 218 236Q211 240 204 236Z"),
          "delighted":open_mouth("M195 226Q211 234 226 225Q224 247 211 248Q199 247 195 226Z",
                                 "M201 241Q211 235 220 240Q214 249 204 245Z") +
                       path("M198 228Q211 234 223 227L221 232Q210 236 200 232Z","#fff6e9"),
@@ -382,6 +392,7 @@ def make_character(index, design):
                  "M275 177Q304 165 325 187L325 198Q304 179 275 186Z")
         art = (path(d,hg,shadow,1.8) +
                f'<g clip-path="url(#{shine_clip})">' +
+               line(d,hue("hair-rim"),3.8,'opacity=".7"' if side=="right" else 'opacity=".33"') +
                path(sweep[side=="left"],hue("shine"),extra='opacity=".7"') +
                line(accents[side=="left"],light,1.6,'opacity=".58"') + "</g>")
         if index==2 and side=="left":
@@ -389,7 +400,8 @@ def make_character(index, design):
             art += path("M265 369Q254 361 252 370Q254 381 270 377Q285 389 289 378Q287 371 265 369Z",tg,ink)
         add(f"hair_{side}","右侧发" if side=="right" else "左侧发",art,[x,142],"head")
     fringe = path(FRINGES[index],hg,shadow,2)
-    fringe += '<g clip-path="url(#fringe-mask)">' + path("M89 133Q144 123 175 103Q240 67 331 115L328 132Q263 96 206 118Q151 149 87 149Z",hue("shine"))
+    fringe += '<g clip-path="url(#fringe-mask)">' + line(FRINGES[index],hue("hair-rim"),4.2,'opacity=".66"')
+    fringe += path("M89 133Q144 123 175 103Q240 67 331 115L328 132Q263 96 206 118Q151 149 87 149Z",hue("shine"))
     fringe += path("M103 125Q141 115 171 100Q201 85 220 88Q191 94 167 110Q141 124 103 125Z",
                    light,extra='opacity=".38"')
     fringe += path("M233 88Q274 85 309 109Q273 93 237 94Z",light,extra='opacity=".28"')
