@@ -12,6 +12,7 @@ const expressionTilts = {
   shy: -2, puzzled: 4, tearful: -2.5, determined: 1.5, knowing: 2.5, squint: -1.5,
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
+  stifled_laugh: -2, sigh: 1,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -109,11 +110,15 @@ function draw(now) {
   const speechStep = Math.floor(Math.max(0, now - speechStart) / 100) % speech.length;
   const mouth = speech[speechStep] === "expression" ? expression : speech[speechStep];
   const [headX, headY] = current.groupPivots.head;
-  const [, waistY] = current.groupPivots.body;
-  const stretch = .015 * breathing;
-  const rise = (headY - waistY) * stretch;
+  const [waistX, waistY] = current.groupPivots.body;
   const settle = Math.min(1, Math.max(0, (now - expressionStart) / 560));
   const nod = Math.sin(Math.PI * settle) ** 2;
+  const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
+  const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
+  const stretch = .015 * breathing - .012 * exhale;
+  const rise = (headY - waistY) * stretch;
+  const shoulderSkew = .7 * Math.sin(seconds * .72);
+  const neckShift = (headY - waistY) * Math.tan(shoulderSkew * Math.PI / 180);
   const targetX = pointer ? pointer.x : 1.6 * Math.sin(seconds * .8);
   const targetY = pointer ? pointer.y : .7 * Math.sin(seconds * .58);
   const elapsed = Math.max(0, now - lastDraw);
@@ -163,7 +168,7 @@ function draw(now) {
     const transforms = [];
     if (animate && id !== "bottom") {
       if (head) {
-        transforms.push(`translate(0 ${rise})`);
+        transforms.push(`translate(${neckShift} ${rise})`);
         transforms.push(`rotate(${headAngle} ${headX} ${headY})`);
         transforms.push(
           `translate(${headX} ${headY})`,
@@ -172,7 +177,11 @@ function draw(now) {
           `translate(${-headX} ${-headY})`,
         );
       } else {
-        transforms.push(`translate(0 ${waistY}) scale(1 ${1 + stretch}) translate(0 ${-waistY})`);
+        transforms.push(
+          `translate(${waistX} ${waistY})`,
+          `scale(1 ${1 + stretch}) skewX(${shoulderSkew})`,
+          `translate(${-waistX} ${-waistY})`,
+        );
       }
       const hairSway = current.hairSway[id];
       if (hairSway) {

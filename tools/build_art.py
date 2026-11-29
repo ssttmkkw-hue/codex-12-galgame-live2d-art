@@ -20,8 +20,9 @@ EXPRESSIONS = {
     "pout": "赌气", "delighted": "惊喜",
     "skeptical": "半信半疑", "flustered": "慌张",
     "listening": "专注倾听", "tearful_smile": "含泪微笑",
+    "stifled_laugh": "忍笑", "sigh": "轻叹",
 }
-CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy"}
+CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
     "ParamAngleZ": [-30, 0, 30], "ParamBreath": [0, 0, 1],
@@ -215,19 +216,22 @@ def make_character(index, design):
     face = ("<defs>" +
             gradient("face-light", [(0,"#fff5d9",.82),(48,"#fff0d5",.38),(81,"#ffd9c4",0)]) +
             gradient("jaw-light", [(0,"#ffe7ca",.05),(55,"#ffe7ce",.76),(100,"#ffe7ce",0)],"100%","25%") +
+            gradient("face-bounce", [(0,"#ffcdab",0),(39,"#ffcdab",0),(79,"#e78f83",.34),(100,"#ffc6a7",.48)],"100%","56%") +
             '<radialGradient id="cheek-light"><stop stop-color="#fff5dc" stop-opacity=".72"/>'
             '<stop offset="100%" stop-color="#fff5dc" stop-opacity="0"/></radialGradient>' +
             "</defs>" +
             path("M116 172C96 162 94 185 101 203Q107 221 124 218M304 172C324 162 326 185 319 203Q313 221 296 218",skin,skinink,1.7) +
             line("M104 181Q113 178 119 196M316 181Q307 178 301 196",skinink,1.3) +
             path(face_shape,skin) +
-            path(face_shape,hue("face-light"),skinink,1.9) +
+            path(face_shape,hue("face-light")) +
+            path(face_shape,hue("face-bounce"),skinink,1.9) +
             path("M117 155Q139 130 165 126Q195 148 221 121Q255 131 304 168L305 151Q297 99 210 95Q122 98 117 151Z","#ce8a83",extra='opacity=".3"') +
             line(f"M133 224Q{159-cheek} 262 201 270Q212 273 229 267",hue("jaw-light"),2.4) +
             ellipse(147,214,23,10,hue("cheek-light"),'transform="rotate(18 147 214)"') +
             ellipse(266,215,18,8,hue("cheek-light"),'opacity=".55" transform="rotate(-16 266 215)"') +
-            line("M209 208q-4 6 1 8",skinink,1.45) +
-            line("M213 214l3 -1","#fff6e4",1.5) +
+            ellipse(207,209,4.8,7.5,hue("cheek-light"),'transform="rotate(16 207 209)"') +
+            line("M209 209q-3 5 1 7",skinink,1.15,'opacity=".73"') +
+            line("M212 214q2 .5 4 -1","#fff6e4",1.45) +
             line("M207 258q7 2 14 -1","#eab1a3",2.5))
     if index == 0:
         for x, y in ((146,208),(151,209),(155,207),(265,207),(269,210),(274,208)):
@@ -242,6 +246,8 @@ def make_character(index, design):
         {"shy":stronger,"happy":blush,"squint":blush,"angry":blush,
          "awkward":f'<g opacity=".8">{stronger}</g>',
          "flustered":stronger,
+         "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
+         "sigh":f'<g opacity=".22">{blush}</g>',
          "pout":f'<g opacity=".72">{stronger}</g>',"delighted":f'<g opacity=".86">{blush}</g>',
          "relieved":f'<g opacity=".72">{blush}</g>'})
 
@@ -309,6 +315,11 @@ def make_character(index, design):
         lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>",
                         "relieved":f"<g{tx}>{relaxed}</g>","squint":f"<g{tx}>{squint}</g>",
                         "sleepy":f"<g{tx}>{sleepy}</g>"}
+        laugh_lid = line(f"M137 {192+dy}Q159 {174+dy} 190 {188+dy}","#513344",3.2)
+        laugh_lid += line(f"M140 {190+dy}l-5 -2","#654151",1.5)
+        sigh_lid = line(f"M137 {186+dy}Q157 {203+dy} 190 {191+dy}","#513344",2.5)
+        sigh_lid += line(f"M141 {189+dy}l-6 -1","#654151",1.3)
+        lid_variants.update(stifled_laugh=f"<g{tx}>{laugh_lid}</g>", sigh=f"<g{tx}>{sigh_lid}</g>")
         if not mirrored:
             lid_variants["wink"] = lid_variants["happy"]
         add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,lid_variants)
@@ -343,6 +354,8 @@ def make_character(index, design):
             "flustered":"M138 167Q161 163 184 151" if mirrored else "M139 167Q161 161 184 153",
             "listening":"M141 166Q159 155 182 160" if mirrored else "M140 166Q160 153 183 162",
             "tearful_smile":"M140 169Q161 170 184 155",
+            "stifled_laugh":"M140 167Q156 151 182 162" if mirrored else "M140 167Q156 157 182 164",
+            "sigh":"M141 167Q161 167 182 161",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -365,6 +378,9 @@ def make_character(index, design):
          "listening":line("M201 231Q211 233 220 230","#a76068",1.85),
          "tearful_smile":line("M195 229Q201 235 207 236Q217 239 225 227","#ad5b69",2.15) +
                          line("M207 241q5 1 9 -1","#e7a197",1.05),
+         "stifled_laugh":line("M198 229Q202 233 207 232Q218 238 224 225","#a65865",2.2),
+         "sigh":open_mouth("M203 232Q211 227 219 232Q219 239 211 240Q204 239 203 232Z",
+                           "M206 236Q212 233 217 236Q212 241 206 236Z"),
          "focused":line("M198 233Q209 229 222 232","#9d5360",2.15),
          "worried":open_mouth("M201 235Q206 227 216 229Q221 231 221 236Q210 233 201 235Z",
                               "M205 234Q211 231 217 234Z"),
