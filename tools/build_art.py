@@ -1,5 +1,6 @@
 """Build standalone SVG layers, expression portraits and the offline preview data."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ BOX = "0 0 420 650"
 EXPRESSIONS = {
     "neutral": "平常", "smile": "微笑", "happy": "开心", "shy": "害羞",
     "angry": "生气", "surprise": "惊讶", "sad": "悲伤", "blink": "眨眼",
+    "wink": "俏皮眨眼", "thoughtful": "若有所思",
 }
 RIG = {
     "ParamAngleX": [-30, 0, 30], "ParamAngleY": [-30, 0, 30],
@@ -59,6 +61,8 @@ def make_character(index, design):
         gradient("bottom", [(0,cloth,1),(48,bottom,1),(100,"#3c3545",1)]) +
         gradient("trim", [(0,"#fffbee",1),(56,trim,1),(100,"#c8a695",1)]) +
         gradient("iris", [(0,"#342a40",1),(52,iris,1),(100,"#ffdb9d",1)], "0%", "100%") +
+        gradient("iris-shadow", [(0,"#2b2236",.65),(65,"#423044",0)], "0%", "100%") +
+        gradient("eye-white", [(0,"#c79fac",1),(52,"#fff7f0",1),(100,"#fffcf3",1)], "0%", "100%") +
         gradient("shine", [(0,light,0),(44,light,.68),(69,light,.23),(100,light,0)],"100%","45%") +
         '<radialGradient id="blush"><stop stop-color="#ed8187" stop-opacity=".72"/><stop offset="100%" stop-color="#ed8187" stop-opacity="0"/></radialGradient>' +
         '<clipPath id="fringe-mask">' + path(FRINGES[index], "#fff") + '</clipPath>'
@@ -200,26 +204,37 @@ def make_character(index, design):
         shape = f"M137 {184+dy}Q161 {rise-12} 190 {184+dy}Q186 204 164 204Q143 203 137 {184+dy}Z"
         clip = f"aperture-{side}"
         defs += f'<clipPath id="{clip}">' + path(shape,"#fff",extra=tx) + "</clipPath>"
-        add(f"sclera_{side}",label+"眼白",f"<g{tx}>"+path(shape,"#fff6ed") +
-            path(f"M137 {184+dy}Q161 {rise-12} 190 {184+dy}L188 191Q161 178 138 191Z","#c69da5",extra='opacity=".45"')+"</g>",origin,group)
+        add(f"sclera_{side}",label+"眼白",f"<g{tx}>"+path(shape,hue("eye-white"))+"</g>",origin,group)
         pupil = (ellipse(165,187,14,18,hue("iris"),'stroke="#59434e" stroke-width="1.2"') +
-                ellipse(165,185,6,10,"#38283b") + line("M156 194Q163 203 172 196","#ffe5a6",2,'opacity=".8"') +
-                line("M155 190l1 4m17 -5l-1 5","#fff2cf",1.2,'opacity=".72"'))
-        add(f"iris_{side}",label+"虹膜与瞳孔",f'<g clip-path="url(#{clip})"><g{tx}>{pupil}</g></g>',origin,group)
-        shine = ellipse(160,181,4.4,3.2,"#fff9ea") + ellipse(172,193,2.2,1.8,"#fff9ea") + ellipse(157,186,1.25,1.25,"#fce4bb")
-        add(f"glint_{side}",label+"眼高光",f'<g clip-path="url(#{clip})"><g{tx}>{shine}</g></g>',origin,group)
+                ellipse(165,187,13.2,17,hue("iris-shadow")) +
+                ellipse(165,185,5.7,9.8,"#38283b") +
+                line("M155 193Q162 203 174 195","#ffe5a6",1.5,'opacity=".82"') +
+                line("M155 189l1 3m3 1l1 3m5 -2v3m5 -4l-1 3m5 -7l-1 3","#fff2cf",.85,'opacity=".62"'))
+        light_x = 171 if mirrored else 159
+        shine = (ellipse(light_x,181,4.2,3,"#fff9ea") +
+                 ellipse(330-light_x,194,2,1.35,"#fff1da") +
+                 ellipse(light_x-2,186,1,1,"#fce4bb"))
+        for key, title, art in (("iris","虹膜与瞳孔",pupil),("glint","眼高光",shine)):
+            masked = f'<g clip-path="url(#{clip})"><g{tx}>'
+            gaze = -4 if mirrored else 4
+            add(f"{key}_{side}",label+title,masked+art+"</g></g>",origin,group,
+                {"thoughtful":masked+f'<g transform="translate({gaze} 2)">{art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
                  line(f"M139 {176+dy}l-4 -6m10 5l-3 -6","#654151",1.8))
         closed = line("M137 190Q163 203 190 188","#513344",3.3)+line("M139 191l-5 -1","#513344",1.6)
         joyful = line("M137 191Q162 170 190 189","#513344",3.5)+line("M141 188l-6 -1","#513344",1.6)
-        add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,
-            {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>"})
+        lid_variants = {"blink":f"<g{tx}>{closed}</g>","happy":f"<g{tx}>{joyful}</g>"}
+        if not mirrored:
+            lid_variants["wink"] = lid_variants["happy"]
+        add(f"lid_upper_{side}",label+"上眼睑",f"<g{tx}>{upper}</g>",origin,group,lid_variants)
         add(f"lid_lower_{side}",label+"下眼睑",f"<g{tx}>"+line("M140 193Q151 208 173 203Q183 201 187 194","#b86e74",1.35)+"</g>",origin,group)
         brows = {
             "neutral":"M140 168Q158 158 182 166", "smile":"M140 166Q159 155 181 163",
             "happy":"M140 167Q160 153 182 163", "shy":"M141 169Q164 165 184 159",
             "angry":"M139 159Q162 161 185 173", "surprise":"M139 161Q160 148 185 158",
             "sad":"M139 171Q160 168 184 157", "blink":"M140 167Q158 158 182 166",
+            "wink":"M140 163Q159 151 183 161" if mirrored else "M140 167Q159 158 182 166",
+            "thoughtful":"M141 168Q159 159 183 164" if mirrored else "M141 166Q160 166 184 171",
         }
         shade = shadow if index!=5 else "#81788d"
         brow_art = {key:f"<g{tx}>"+line(d,shade,3.1)+"</g>" for key,d in brows.items()}
@@ -235,7 +250,9 @@ def make_character(index, design):
     add("mouth","口型",line("M199 231Q210 234 221 230","#a76068",2.05),[210,232],"head",
         {"smile":smile, "happy":happy, "shy":line("M200 232q11 7 20 0","#b16c77",1.8),
          "angry":line("M198 236Q209 226 221 233","#9d4d63",2.1), "surprise":wide,
-         "sad":line("M199 236Q209 228 221 234","#aa6474",1.9),"ajar":ajar,"open":wide})
+         "sad":line("M199 236Q209 228 221 234","#aa6474",1.9),"ajar":ajar,"open":wide,
+         "wink":line("M195 231Q209 241 225 226","#ac5964",2.2),
+         "thoughtful":line("M204 234Q211 231 219 233","#a76068",1.8)})
     sides = [
         ("M119 130Q101 162 112 184Q123 213 107 247Q141 233 142 202Q138 171 141 152Z","M289 137Q324 164 306 207Q294 231 309 244Q276 235 280 207Q289 176 271 159Z"),
         ("M119 125Q89 154 104 213Q111 239 145 239Q124 213 126 181L140 144Z","M296 128Q333 152 317 217Q309 240 278 242Q298 218 291 182L278 144Z"),
@@ -248,13 +265,23 @@ def make_character(index, design):
     ]
     for side, d, x in zip(("right","left"),sides[index],(124,296)):
         accents = ("M120 149Q108 171 118 194","M291 149Q310 168 299 195")
-        art = path(d,hg,shadow,1.8) + line(accents[side=="left"], light,2,'opacity=".62"')
+        shine_clip = f"side-{side}-mask"
+        defs += f'<clipPath id="{shine_clip}">{path(d,"#fff")}</clipPath>'
+        sweep = ("M98 173Q118 157 148 173L148 183Q121 169 99 185Z",
+                 "M275 177Q304 165 325 187L325 198Q304 179 275 186Z")
+        art = (path(d,hg,shadow,1.8) +
+               f'<g clip-path="url(#{shine_clip})">' +
+               path(sweep[side=="left"],hue("shine"),extra='opacity=".7"') +
+               line(accents[side=="left"],light,1.6,'opacity=".58"') + "</g>")
         if index==2 and side=="left":
             art += line("M283 277Q297 292 317 286M277 306Q291 323 308 313M270 338Q285 353 301 349M264 367Q277 378 289 372",shadow,2.2)
             art += path("M265 369Q254 361 252 370Q254 381 270 377Q285 389 289 378Q287 371 265 369Z",tg,ink)
         add(f"hair_{side}","右侧发" if side=="right" else "左侧发",art,[x,142],"head")
     fringe = path(FRINGES[index],hg,shadow,2)
     fringe += '<g clip-path="url(#fringe-mask)">' + path("M89 133Q144 123 175 103Q240 67 331 115L328 132Q263 96 206 118Q151 149 87 149Z",hue("shine"))
+    fringe += path("M103 125Q141 115 171 100Q201 85 220 88Q191 94 167 110Q141 124 103 125Z",
+                   light,extra='opacity=".38"')
+    fringe += path("M233 88Q274 85 309 109Q273 93 237 94Z",light,extra='opacity=".28"')
     # Tapered strands follow each side of the crown and stay inside the cut.
     for n in range(5):
         x = 137 + n*13
@@ -278,7 +305,8 @@ def make_character(index, design):
 
 
 def hidden(key, expression):
-    return expression in {"blink", "happy"} and key.startswith(("sclera_", "iris_", "glint_", "lid_lower_"))
+    closed = expression in {"blink", "happy"} or (expression == "wink" and key.endswith("_right"))
+    return closed and key.startswith(("sclera_", "iris_", "glint_", "lid_lower_"))
 
 
 def export(cid, name, age, personality, story, outfit, hairstyle, colors, defs, layers):
@@ -325,13 +353,33 @@ def export(cid, name, age, personality, story, outfit, hairstyle, colors, defs, 
 | --- | --- |
 {palette}
 
-默认半身站姿和八张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
+默认半身站姿和九张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
 """,encoding="utf-8")
     return dict(id=cid,name=name,age=age,personality=personality,story=story,
-                outfit=outfit,hairstyle=hairstyle,colors=colors,defs=defs,layers=layers)
+                outfit=outfit,hairstyle=hairstyle,colors=colors,defs=defs,
+                groupPivots=stage["groupPivots"],
+                layers=[{**layer,"hiddenIn":entry["hiddenIn"]} for layer,entry in zip(layers,layout)])
+
+
+def render_png(cast):
+    from cairosvg import svg2png
+
+    for person in cast:
+        directory = ROOT / "characters" / person["id"]
+        for sub in ("parts", "expressions"):
+            output = directory / "png" / sub
+            output.mkdir(parents=True, exist_ok=True)
+            for source in sorted((directory / sub).glob("*.svg")):
+                svg2png(url=str(source), write_to=str(output / source.with_suffix(".png").name),
+                        output_width=840, output_height=1300)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--png", action="store_true", help="also render 2× PNGs with CairoSVG")
+    args = parser.parse_args()
     cast = [make_character(index, design) for index,design in enumerate(CAST)]
     bundle = {"expressions":EXPRESSIONS,"cast":cast}
     (ROOT/"preview"/"art.js").write_text("window.portraitArt = "+json.dumps(bundle,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
+    if args.png:
+        render_png(cast)

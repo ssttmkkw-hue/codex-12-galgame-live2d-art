@@ -16,4 +16,4 @@
 | 下装 | `#515a80` |
 | 虹膜 | `#487b96` |
 
-默认半身站姿和八张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。
+默认半身站姿和九张差分见 [expressions/](expressions/)。分层顺序、部件路径和坐标见 [layers.json](layers.json)。[png/](png/) 提供同名的两倍尺寸透明导出。

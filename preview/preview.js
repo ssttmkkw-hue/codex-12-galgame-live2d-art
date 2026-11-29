@@ -73,31 +73,52 @@ function setExpression(value) {
 
 function draw(now) {
   const seconds = (now - start) / 1000;
-  const breathing = motion ? Math.sin(seconds * 1.6) : 0;
+  const selected = layerSelect.value;
+  const inspect = selected !== "";
+  const breathing = motion ? (1 - Math.cos(seconds * 1.6)) / 2 : 0;
   const sway = motion ? Math.sin(seconds * 0.95) : 0;
-  const blink = motion && expression !== "happy" && (seconds % 4.3) > 4.16;
-  const closedEyes = blink || expression === "blink" || expression === "happy";
-  const speech = ["ajar", "open", "ajar", expression][Math.floor(seconds * 8) % 4];
-  const rise = -2 * breathing;
+  const blinkPhase = (seconds % 4.1 - 3.78) / 0.32;
+  const blink = motion && !inspect && blinkPhase > 0 && blinkPhase < 1
+    ? Math.sin(Math.PI * blinkPhase) ** 2 : 0;
+  const speech = [expression, "ajar", "open", "ajar", expression, "ajar", expression, expression];
+  const mouth = speech[Math.floor(seconds * 10) % speech.length];
+  const rise = -2.4 * breathing;
+  const [headX, headY] = current.groupPivots.head;
 
   for (const part of parts) {
-    const { id, group, node, variants, art } = part;
+    const { id, group, node, variants, art, hiddenIn, pivot } = part;
     const eye = group.startsWith("eye_");
     const head = eye || group === "head";
-    const selected = layerSelect.value;
-    const inspect = selected !== "";
-    const hiddenEye = closedEyes && eye && !id.startsWith("lid_upper_");
-    node.style.display = (inspect ? id !== selected : hiddenEye) ? "none" : "";
-    const variant = id === "mouth" && talk && !inspect ? speech :
-      blink && !inspect && id.startsWith("lid_upper_") ? "blink" : expression;
+    const upperLid = id.startsWith("lid_upper_");
+    const staticClosed = expression === "blink" || expression === "happy" ||
+      (expression === "wink" && group === "eye_right");
+    const eyeBlink = eye && !staticClosed ? blink : 0;
+    const useClosedLid = eyeBlink > .87;
+    const hidden = hiddenIn.includes(expression) || (useClosedLid && !upperLid);
+    node.style.display = (inspect ? id !== selected : hidden) ? "none" : "";
+    const variant = id === "mouth" && talk && !inspect ? mouth :
+      useClosedLid && upperLid ? "blink" : expression;
     const content = variants[variant] ?? art;
     if (part.content !== content) {
       node.innerHTML = content;
       part.content = content;
     }
-    const transform = inspect ? "" : head ? `translate(0 ${rise}) rotate(${sway * 1.7} 210 258)` :
-      id === "bottom" ? "" : `translate(0 ${rise})`;
-    node.setAttribute("transform", transform);
+    const transforms = [];
+    if (motion && !inspect && id !== "bottom") {
+      transforms.push(`translate(0 ${rise})`);
+      if (head) transforms.push(`rotate(${sway * 1.7} ${headX} ${headY})`);
+      if (["hair_back", "hair_left", "hair_right"].includes(id)) {
+        const [x, y] = pivot;
+        const direction = id === "hair_left" ? -1 : 1;
+        const lag = Math.sin(seconds * 0.95 - 0.55) * direction;
+        transforms.push(`rotate(${lag * 1.15} ${x} ${y})`);
+      }
+      if (eyeBlink && !useClosedLid) {
+        const y = pivot[1];
+        transforms.push(`translate(0 ${y}) scale(1 ${1 - eyeBlink}) translate(0 ${-y})`);
+      }
+    }
+    node.setAttribute("transform", transforms.join(" "));
   }
 }
 
