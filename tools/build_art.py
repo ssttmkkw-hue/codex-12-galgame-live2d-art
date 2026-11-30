@@ -27,6 +27,7 @@ EXPRESSIONS = {
     "anticipation": "期待",
     "assent": "认真点头",
     "sheepish": "难为情地移开视线",
+    "encourage": "轻声鼓励",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -274,6 +275,7 @@ def make_character(index, design):
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
          "soft_laugh":f'<g opacity=".96">{stronger}</g>',
          "sheepish":f'<g opacity=".9">{stronger}</g>',
+         "encourage":f'<g opacity=".65">{blush}</g>',
          "anticipation":f'<g opacity=".74">{blush}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
          "hesitant":f'<g opacity=".52">{stronger}</g>',
@@ -301,6 +303,8 @@ def make_character(index, design):
                      "#ffe5bc",extra='opacity=".34"') +
                 ellipse(165,185,5.7,9.8,"#38283b") +
                 line("M157 197Q165 205 173 198",iris,1.15,'opacity=".8"') +
+                path("M155 194Q163 202 175 193Q172 200 165 202Q159 201 155 194Z",
+                     "#ffe1ae",extra='opacity=".32"') +
                 line("M155 193Q162 203 174 195","#ffe5a6",1.5,'opacity=".82"') +
                 line("M155 189l1 3m3 1l1 3m5 -2v3m5 -4l-1 3m5 -7l-1 3","#fff2cf",.85,'opacity=".62"'))
         light_x = 171 if mirrored else 159
@@ -336,6 +340,7 @@ def make_character(index, design):
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
                  "soft_laugh":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "sheepish":masked+f'<g transform="translate(-8 4)">{eye_art}</g></g></g>',
+                 "encourage":masked+f'<g transform="translate(0 -2)">{eye_art}</g></g></g>',
                  "assent":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "anticipation":masked+f'<g transform="translate(-1 -4)">{eye_art}</g></g></g>',
                  "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
@@ -401,6 +406,7 @@ def make_character(index, design):
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
             "soft_laugh":"M141 164Q158 151 181 160" if mirrored else "M140 167Q159 153 182 163",
             "sheepish":"M140 166Q157 172 182 159" if mirrored else "M141 170Q158 152 181 163",
+            "encourage":"M140 165Q158 155 182 163" if mirrored else "M141 164Q161 151 182 161",
             "assent":"M140 164Q158 158 183 166" if mirrored else "M140 165Q159 157 182 165",
             "anticipation":"M141 161Q160 149 182 158" if mirrored else "M140 162Q159 148 182 160",
             "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
@@ -417,6 +423,7 @@ def make_character(index, design):
             "proud": .62 if mirrored else .74,
             "soft_laugh": .43 if mirrored else .56,
             "sheepish": .72 if mirrored else .91,
+            "encourage": .77 if mirrored else .81,
             "assent": .84 if mirrored else .87,
             "anticipation": 1.05 if mirrored else 1.10,
             "called": 1.09 if mirrored else .94,
@@ -466,6 +473,8 @@ def make_character(index, design):
                       path("M197 228Q211 233 224 226L222 230Q211 235 199 231Z","#fff6e9"),
          "sheepish":line("M198 229Q204 235 212 234Q219 233 222 230","#a65865",2.1) +
                     line("M205 239Q210 241 214 239","#e7a197",1.05,'opacity=".7"'),
+         "encourage":open_mouth("M196 229Q208 235 224 226Q220 239 209 240Q200 239 196 229Z",
+                                "M203 236Q212 233 218 235Q211 241 203 236Z"),
          "assent":line("M197 230Q209 237 221 229","#a65865",2.15) +
                   line("M207 238Q212 240 216 237","#e7a197",1.05,'opacity=".7"'),
          "anticipation":line("M196 228Q209 241 224 228","#ad5b69",2.1) +

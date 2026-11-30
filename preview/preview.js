@@ -152,8 +152,13 @@ function draw(now) {
   const avertHead = lookingAway
     ? smoothStep((reactionTime - 125) / 265) - smoothStep((reactionTime - 515) / 435)
     : 0;
+  const encouraging = animate && expression === "encourage";
+  const encourageGaze = encouraging ? 2 * (1 - smoothStep(reactionTime / 160)) : 0;
+  const encourageLean = encouraging
+    ? smoothStep((reactionTime - 120) / 240) - smoothStep((reactionTime - 490) / 450)
+    : 0;
   const nod = agreeing ? 1.65 * assentDip : expression === "hesitant" ? hesitation * 1.15 :
-    realization || expression === "proud" || expression === "called" || laughing || anticipating || lookingAway ? 0 : Math.sin(Math.PI * settle) ** 2;
+    realization || expression === "proud" || expression === "called" || laughing || anticipating || lookingAway || encouraging ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
@@ -161,9 +166,9 @@ function draw(now) {
     proudLift * .72 + chuckle + anticipationLift;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
-  const stretch = .015 * breathing - .012 * exhale + .009 * lift - .007 * assentShoulders;
+  const stretch = .015 * breathing - .012 * exhale + .009 * lift - .007 * assentShoulders - .009 * encourageLean;
   const rise = (headY - waistY) * stretch;
-  const shoulderSkew = .7 * Math.sin(seconds * .72);
+  const shoulderSkew = .7 * Math.sin(seconds * .72) - .9 * encourageLean;
   const neckShift = (headY - waistY) * Math.tan(shoulderSkew * Math.PI / 180);
   const targetX = pointer ? pointer.x : 1.6 * Math.sin(seconds * .8);
   const targetY = pointer ? pointer.y : .7 * Math.sin(seconds * .58);
@@ -177,7 +182,7 @@ function draw(now) {
   const turnFollow = 1 - Math.exp(-elapsed / 220);
   headTurn = animate ? headTurn + (gazeX + callTurn - avertHead * 2.6 - headTurn) * turnFollow : 0;
   const sideScale = 1 - .022 * Math.abs(headTurn) / 3.4;
-  const headAngle = tilt + sway * 1.7 + callTurn * .65 - chuckle * 1.25 - avertHead * 2.2;
+  const headAngle = tilt + sway * 1.7 + callTurn * .65 - chuckle * 1.25 - avertHead * 2.2 + encourageLean * 2.1;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
     : headAngle;
@@ -206,7 +211,7 @@ function draw(now) {
     if (id.startsWith("iris_") || id.startsWith("glint_")) {
       const gaze = node.firstElementChild.firstElementChild;
       if (motion && !inspect && !hidden) {
-        gaze.setAttribute("transform", `translate(${gazeX + callGaze + avertEyes * 8} ${gazeY + anticipationGaze - assentDip * 1.8 - avertEyes * 3})`);
+        gaze.setAttribute("transform", `translate(${gazeX + callGaze + avertEyes * 8} ${gazeY + anticipationGaze - assentDip * 1.8 - avertEyes * 3 + encourageGaze})`);
       } else {
         gaze.removeAttribute("transform");
       }
