@@ -25,6 +25,7 @@ EXPRESSIONS = {
     "hesitant": "欲言又止", "proud": "小得意",
     "called": "闻声回望", "soft_laugh": "轻声笑",
     "anticipation": "期待",
+    "assent": "认真点头",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -328,6 +329,7 @@ def make_character(index, design):
                  "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
                  "soft_laugh":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
+                 "assent":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "anticipation":masked+f'<g transform="translate(-1 -4)">{eye_art}</g></g></g>',
                  "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
@@ -391,6 +393,7 @@ def make_character(index, design):
             "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
             "soft_laugh":"M141 164Q158 151 181 160" if mirrored else "M140 167Q159 153 182 163",
+            "assent":"M140 164Q158 158 183 166" if mirrored else "M140 165Q159 157 182 165",
             "anticipation":"M141 161Q160 149 182 158" if mirrored else "M140 162Q159 148 182 160",
             "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
             "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
@@ -405,6 +408,7 @@ def make_character(index, design):
             "hesitant": .72 if mirrored else .79,
             "proud": .62 if mirrored else .74,
             "soft_laugh": .43 if mirrored else .56,
+            "assent": .84 if mirrored else .87,
             "anticipation": 1.05 if mirrored else 1.10,
             "called": 1.09 if mirrored else .94,
         }
@@ -451,6 +455,8 @@ def make_character(index, design):
          "soft_laugh":open_mouth("M193 226Q210 233 227 224Q225 241 211 242Q200 242 193 226Z",
                                  "M201 237Q212 233 222 236Q214 244 201 237Z") +
                       path("M197 228Q211 233 224 226L222 230Q211 235 199 231Z","#fff6e9"),
+         "assent":line("M197 230Q209 237 221 229","#a65865",2.15) +
+                  line("M207 238Q212 240 216 237","#e7a197",1.05,'opacity=".7"'),
          "anticipation":line("M196 228Q209 241 224 228","#ad5b69",2.1) +
                         line("M205 240Q212 242 217 239","#e7a197",1.05,'opacity=".72"'),
          "called":open_mouth("M203 231Q209 232 219 228Q219 237 212 238Q205 237 203 231Z",
@@ -541,6 +547,18 @@ def make_character(index, design):
         path("M287 105l16 13l-4 5l-4 -2l-2 5l-4 -3l1 -5l-7 -7Z",tg,shadow),
         path("M129 129l20 -11l6 10l-21 11Z",tg,shadow)+line("M134 130l14 -8",cloth,1),
     ][index]
+    # Small warm reflections follow the cut and finish of each accessory.
+    accessory_highlight = (
+        "M126 121Q132 114 142 113",
+        "M284 133l9 5m-12 1l7 4",
+        "M290 125q2 -2 4 -2m5 -3q2 -1 4 0m-4 8q2 -1 3 0",
+        "M129 105Q155 79 201 78m9 0q5 0 10 1",
+        "M103 174q2 -4 6 -3m197 3q2 -4 6 -3",
+        "M277 128l16 6",
+        "M288 108l10 8",
+        "M131 129l17 -10",
+    )[index]
+    accessory += line(accessory_highlight,"#fff2d3",1.05,'opacity=".8"')
     add("accessory","发饰",accessory,[210,130],"head")
     portrait = export(cid,name,age,personality,story,outfit,hairstyle,colors,defs,layers)
     portrait["hairSway"] = dict(zip(("hair_back", "hair_right", "hair_left"), HAIR_SWAY[index]))

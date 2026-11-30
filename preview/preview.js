@@ -139,7 +139,15 @@ function draw(now) {
   const anticipationLift = anticipating
     ? .8 * (smoothStep((reactionTime - 100) / 230) - smoothStep((reactionTime - 450) / 450))
     : 0;
-  const nod = expression === "hesitant" ? hesitation * 1.15 :
+  // One deliberate nod, with the shoulders following the head.
+  const agreeing = animate && expression === "assent";
+  const assentDip = agreeing
+    ? smoothStep((reactionTime - 65) / 195) - smoothStep((reactionTime - 315) / 335)
+    : 0;
+  const assentShoulders = agreeing
+    ? smoothStep((reactionTime - 145) / 170) - smoothStep((reactionTime - 350) / 360)
+    : 0;
+  const nod = agreeing ? 1.65 * assentDip : expression === "hesitant" ? hesitation * 1.15 :
     realization || expression === "proud" || expression === "called" || laughing || anticipating ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
@@ -148,7 +156,7 @@ function draw(now) {
     proudLift * .72 + chuckle + anticipationLift;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
-  const stretch = .015 * breathing - .012 * exhale + .009 * lift;
+  const stretch = .015 * breathing - .012 * exhale + .009 * lift - .007 * assentShoulders;
   const rise = (headY - waistY) * stretch;
   const shoulderSkew = .7 * Math.sin(seconds * .72);
   const neckShift = (headY - waistY) * Math.tan(shoulderSkew * Math.PI / 180);
@@ -193,7 +201,7 @@ function draw(now) {
     if (id.startsWith("iris_") || id.startsWith("glint_")) {
       const gaze = node.firstElementChild.firstElementChild;
       if (motion && !inspect && !hidden) {
-        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY + anticipationGaze})`);
+        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY + anticipationGaze - assentDip * 1.8})`);
       } else {
         gaze.removeAttribute("transform");
       }
@@ -201,7 +209,7 @@ function draw(now) {
     const transforms = [];
     if (animate && id !== "bottom") {
       if (head) {
-        transforms.push(`translate(${neckShift} ${rise})`);
+        transforms.push(`translate(${neckShift} ${rise + assentDip * 2.8})`);
         transforms.push(`rotate(${headAngle} ${headX} ${headY})`);
         transforms.push(
           `translate(${headX} ${headY})`,
