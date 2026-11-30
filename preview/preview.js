@@ -13,7 +13,7 @@ const expressionTilts = {
   sleepy: 3, awkward: -3, pout: -4, delighted: 2,
   skeptical: 3.5, flustered: -2, listening: 2, tearful_smile: -1.5,
   stifled_laugh: -2, sigh: 1, realization: -1, wry_smile: 2.5, hesitant: 1.4, proud: -2.8,
-  called: 1.5, soft_laugh: -1.4,
+  called: 1.5, soft_laugh: -1.4, anticipation: -.9,
 };
 const blinkTimes = [2.8, 6.7, 7.14, 11.9];
 const speech = ["expression", "ajar", "open", "ajar", "expression", "ajar", "expression", "expression"];
@@ -133,12 +133,19 @@ function draw(now) {
   const proudLift = expression === "proud"
     ? Math.sin(Math.PI * Math.min(1, reactionTime / 840) ** .72) ** 2 : 0;
   const realization = expression === "realization";
+  const anticipating = animate && expression === "anticipation";
+  // The eyes lift before the shoulders, which ease back into the breathing cycle.
+  const anticipationGaze = anticipating ? 4 * (1 - smoothStep(reactionTime / 180)) : 0;
+  const anticipationLift = anticipating
+    ? .8 * (smoothStep((reactionTime - 100) / 230) - smoothStep((reactionTime - 450) / 450))
+    : 0;
   const nod = expression === "hesitant" ? hesitation * 1.15 :
-    realization || expression === "proud" || expression === "called" || laughing ? 0 : Math.sin(Math.PI * settle) ** 2;
+    realization || expression === "proud" || expression === "called" || laughing || anticipating ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
-  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 : proudLift * .72 + chuckle;
+  const lift = realization ? Math.sin(Math.PI * liftTime ** .6) ** 2 :
+    proudLift * .72 + chuckle + anticipationLift;
   const sighTime = Math.min(1, Math.max(0, (now - expressionStart) / 1250));
   const exhale = expression === "sigh" ? Math.sin(Math.PI * sighTime ** .7) ** 2 : 0;
   const stretch = .015 * breathing - .012 * exhale + .009 * lift;
@@ -186,7 +193,7 @@ function draw(now) {
     if (id.startsWith("iris_") || id.startsWith("glint_")) {
       const gaze = node.firstElementChild.firstElementChild;
       if (motion && !inspect && !hidden) {
-        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY})`);
+        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY + anticipationGaze})`);
       } else {
         gaze.removeAttribute("transform");
       }

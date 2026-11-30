@@ -24,6 +24,7 @@ EXPRESSIONS = {
     "realization": "恍然大悟", "wry_smile": "苦笑",
     "hesitant": "欲言又止", "proud": "小得意",
     "called": "闻声回望", "soft_laugh": "轻声笑",
+    "anticipation": "期待",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -140,8 +141,11 @@ def make_character(index, design):
             path("M133 327Q140 384 117 464L110 499L122 491L146 384Q157 352 148 320Z",bottom,extra='opacity=".26"') +
             path("M106 333Q97 354 91 385Q105 372 114 343Q117 333 124 321Q112 325 106 333Z",hue("cloth-light"),extra='opacity=".75"' if not tx else 'opacity=".36"') +
             line("M89 374Q97 389 111 390M82 437Q97 447 110 443M77 478Q94 487 115 480",ink,1.5,'opacity=".32"') +
+            path("M84 427Q91 437 107 440Q91 442 84 433Z",hue("cloth-light"),
+                 extra='opacity=".78"' if not tx else 'opacity=".36"') +
             path("M73 489Q93 504 121 490L119 506Q93 521 72 503Z",tg,ink,1.4) +
             line("M81 495L80 507M90 499L89 511M99 499L98 512M108 497L107 509",ink,1,'opacity=".32"') +
+            line("M76 493Q92 504 114 495","#fff2d7",1.25,'opacity=".58"' if not tx else 'opacity=".25"') +
             (line("M103 323Q83 405 79 481",trim,3) if style=="sport" else "") + "</g>",
             [126 if not tx else 294,326],side)
     shell = "M178 282Q151 294 119 303Q119 349 130 383L116 472Q210 492 304 472L291 383Q302 340 301 303Q265 294 243 282Z"
@@ -263,6 +267,7 @@ def make_character(index, design):
          "flustered":stronger,
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
          "soft_laugh":f'<g opacity=".96">{stronger}</g>',
+         "anticipation":f'<g opacity=".74">{blush}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
          "hesitant":f'<g opacity=".52">{stronger}</g>',
          "proud":f'<g opacity=".72">{blush}</g>',
@@ -323,6 +328,7 @@ def make_character(index, design):
                  "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
                  "soft_laugh":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
+                 "anticipation":masked+f'<g transform="translate(-1 -4)">{eye_art}</g></g></g>',
                  "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
                  "knowing":masked+f'<g transform="translate(-2 1)">{eye_art}</g></g></g>'})
         upper = (path(f"M132 {177+dy}Q136 {rise+1} 141 {179+dy}Q163 {rise-14} 191 {183+dy}L192 {187+dy}Q166 {rise-5} 139 {188+dy}Z","#513344") +
@@ -385,6 +391,7 @@ def make_character(index, design):
             "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
             "soft_laugh":"M141 164Q158 151 181 160" if mirrored else "M140 167Q159 153 182 163",
+            "anticipation":"M141 161Q160 149 182 158" if mirrored else "M140 162Q159 148 182 160",
             "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
             "wry_smile":"M140 171Q160 170 183 157" if mirrored else "M141 166Q160 160 183 166",
         }
@@ -398,6 +405,7 @@ def make_character(index, design):
             "hesitant": .72 if mirrored else .79,
             "proud": .62 if mirrored else .74,
             "soft_laugh": .43 if mirrored else .56,
+            "anticipation": 1.05 if mirrored else 1.10,
             "called": 1.09 if mirrored else .94,
         }
         # Shape the complete eye, including its aperture, without changing the shared pivot.
@@ -443,6 +451,8 @@ def make_character(index, design):
          "soft_laugh":open_mouth("M193 226Q210 233 227 224Q225 241 211 242Q200 242 193 226Z",
                                  "M201 237Q212 233 222 236Q214 244 201 237Z") +
                       path("M197 228Q211 233 224 226L222 230Q211 235 199 231Z","#fff6e9"),
+         "anticipation":line("M196 228Q209 241 224 228","#ad5b69",2.1) +
+                        line("M205 240Q212 242 217 239","#e7a197",1.05,'opacity=".72"'),
          "called":open_mouth("M203 231Q209 232 219 228Q219 237 212 238Q205 237 203 231Z",
                              "M208 235Q213 233 216 234Q214 238 208 235Z"),
          "wry_smile":line("M196 232Q202 229 210 233Q219 236 225 228","#a65865",2.1) +
