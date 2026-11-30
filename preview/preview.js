@@ -147,8 +147,13 @@ function draw(now) {
   const assentShoulders = agreeing
     ? smoothStep((reactionTime - 145) / 170) - smoothStep((reactionTime - 350) / 360)
     : 0;
+  const lookingAway = animate && expression === "sheepish";
+  const avertEyes = lookingAway ? 1 - smoothStep(reactionTime / 180) : 0;
+  const avertHead = lookingAway
+    ? smoothStep((reactionTime - 125) / 265) - smoothStep((reactionTime - 515) / 435)
+    : 0;
   const nod = agreeing ? 1.65 * assentDip : expression === "hesitant" ? hesitation * 1.15 :
-    realization || expression === "proud" || expression === "called" || laughing || anticipating ? 0 : Math.sin(Math.PI * settle) ** 2;
+    realization || expression === "proud" || expression === "called" || laughing || anticipating || lookingAway ? 0 : Math.sin(Math.PI * settle) ** 2;
   const holdWords = animate && expression === "hesitant" && reactionTime >= 420 && reactionTime < 710;
   const mouthVariant = talk && !inspect ? mouth : holdWords ? "neutral" : expression;
   const liftTime = Math.min(1, Math.max(0, (now - expressionStart) / 760));
@@ -170,9 +175,9 @@ function draw(now) {
   tilt = animate ? tilt + (targetTilt - tilt) * (1 - Math.exp(-elapsed / 180)) : 0;
   // Let the eyes lead before the head follows around the neck pivot.
   const turnFollow = 1 - Math.exp(-elapsed / 220);
-  headTurn = animate ? headTurn + (gazeX + callTurn - headTurn) * turnFollow : 0;
+  headTurn = animate ? headTurn + (gazeX + callTurn - avertHead * 2.6 - headTurn) * turnFollow : 0;
   const sideScale = 1 - .022 * Math.abs(headTurn) / 3.4;
-  const headAngle = tilt + sway * 1.7 + callTurn * .65 - chuckle * 1.25;
+  const headAngle = tilt + sway * 1.7 + callTurn * .65 - chuckle * 1.25 - avertHead * 2.2;
   delayedHeadAngle = animate
     ? delayedHeadAngle + (headAngle - delayedHeadAngle) * (1 - Math.exp(-elapsed / 230))
     : headAngle;
@@ -201,7 +206,7 @@ function draw(now) {
     if (id.startsWith("iris_") || id.startsWith("glint_")) {
       const gaze = node.firstElementChild.firstElementChild;
       if (motion && !inspect && !hidden) {
-        gaze.setAttribute("transform", `translate(${gazeX + callGaze} ${gazeY + anticipationGaze - assentDip * 1.8})`);
+        gaze.setAttribute("transform", `translate(${gazeX + callGaze + avertEyes * 8} ${gazeY + anticipationGaze - assentDip * 1.8 - avertEyes * 3})`);
       } else {
         gaze.removeAttribute("transform");
       }
@@ -209,7 +214,7 @@ function draw(now) {
     const transforms = [];
     if (animate && id !== "bottom") {
       if (head) {
-        transforms.push(`translate(${neckShift} ${rise + assentDip * 2.8})`);
+        transforms.push(`translate(${neckShift} ${rise + assentDip * 2.8 + avertHead * 1.4})`);
         transforms.push(`rotate(${headAngle} ${headX} ${headY})`);
         transforms.push(
           `translate(${headX} ${headY})`,

@@ -26,6 +26,7 @@ EXPRESSIONS = {
     "called": "闻声回望", "soft_laugh": "轻声笑",
     "anticipation": "期待",
     "assent": "认真点头",
+    "sheepish": "难为情地移开视线",
 }
 CLOSED_EXPRESSIONS = {"blink", "happy", "relieved", "squint", "sleepy", "stifled_laugh", "sigh"}
 RIG = {
@@ -111,6 +112,8 @@ def make_character(index, design):
                           "#333043", extra='opacity=".26"')
             lower += path(f"M{x-1} 480Q{x-4} 535 {end-2} 621l-7 -2Q{x-8} 538 {x-1} 480Z",
                           hue("hem-light"))
+        lower += line("M103 595Q148 608 192 612M115 617Q142 625 164 628",
+                      "#ffe6c1",1.15,'opacity=".57"')
         lower += line("M94 603Q209 640 323 603",ink,1.3,'opacity=".46"')
         lower += line("M92 609Q210 648 325 609",trim,2,'opacity=".55"') + "</g>"
     else:
@@ -122,6 +125,8 @@ def make_character(index, design):
         lower += line("M180 508Q190 523 202 526M219 527Q234 522 241 510M158 606Q179 612 193 609",
                       ink,1.35,'opacity=".39"')
         lower += line("M210 479L211 552M133 491L121 625M286 490L301 625M167 533L157 624M255 534L266 625",trim,1.8,'opacity=".35"')
+        lower += line("M139 496Q136 550 125 605M230 551Q231 582 235 603",
+                      "#ffe6c1",1.2,'opacity=".49"')
         lower += line("M110 623L198 631M224 631L310 623",ink,2)
         if style == "jacket":
             lower += path("M113 537L161 544L155 580L110 574ZM114 529L165 536L162 547L112 540Z",bg,ink)
@@ -268,6 +273,7 @@ def make_character(index, design):
          "flustered":stronger,
          "stifled_laugh":f'<g opacity=".75">{stronger}</g>',
          "soft_laugh":f'<g opacity=".96">{stronger}</g>',
+         "sheepish":f'<g opacity=".9">{stronger}</g>',
          "anticipation":f'<g opacity=".74">{blush}</g>',
          "sigh":f'<g opacity=".22">{blush}</g>',
          "hesitant":f'<g opacity=".52">{stronger}</g>',
@@ -329,6 +335,7 @@ def make_character(index, design):
                  "hesitant":masked+f'<g transform="translate(6 4)">{eye_art}</g></g></g>',
                  "proud":masked+f'<g transform="translate(-2 -1)">{eye_art}</g></g></g>',
                  "soft_laugh":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
+                 "sheepish":masked+f'<g transform="translate(-8 4)">{eye_art}</g></g></g>',
                  "assent":masked+f'<g transform="translate(0 1)">{eye_art}</g></g></g>',
                  "anticipation":masked+f'<g transform="translate(-1 -4)">{eye_art}</g></g></g>',
                  "called":masked+f'<g transform="translate(7 -2)">{eye_art}</g></g></g>',
@@ -393,6 +400,7 @@ def make_character(index, design):
             "hesitant":"M140 169Q159 167 184 155" if mirrored else "M140 171Q159 162 182 161",
             "proud":"M140 163Q157 148 182 160" if mirrored else "M140 165Q157 156 182 163",
             "soft_laugh":"M141 164Q158 151 181 160" if mirrored else "M140 167Q159 153 182 163",
+            "sheepish":"M140 166Q157 172 182 159" if mirrored else "M141 170Q158 152 181 163",
             "assent":"M140 164Q158 158 183 166" if mirrored else "M140 165Q159 157 182 165",
             "anticipation":"M141 161Q160 149 182 158" if mirrored else "M140 162Q159 148 182 160",
             "called":"M139 163Q158 146 183 156" if mirrored else "M140 167Q159 155 183 164",
@@ -408,6 +416,7 @@ def make_character(index, design):
             "hesitant": .72 if mirrored else .79,
             "proud": .62 if mirrored else .74,
             "soft_laugh": .43 if mirrored else .56,
+            "sheepish": .72 if mirrored else .91,
             "assent": .84 if mirrored else .87,
             "anticipation": 1.05 if mirrored else 1.10,
             "called": 1.09 if mirrored else .94,
@@ -455,6 +464,8 @@ def make_character(index, design):
          "soft_laugh":open_mouth("M193 226Q210 233 227 224Q225 241 211 242Q200 242 193 226Z",
                                  "M201 237Q212 233 222 236Q214 244 201 237Z") +
                       path("M197 228Q211 233 224 226L222 230Q211 235 199 231Z","#fff6e9"),
+         "sheepish":line("M198 229Q204 235 212 234Q219 233 222 230","#a65865",2.1) +
+                    line("M205 239Q210 241 214 239","#e7a197",1.05,'opacity=".7"'),
          "assent":line("M197 230Q209 237 221 229","#a65865",2.15) +
                   line("M207 238Q212 240 216 237","#e7a197",1.05,'opacity=".7"'),
          "anticipation":line("M196 228Q209 241 224 228","#ad5b69",2.1) +
